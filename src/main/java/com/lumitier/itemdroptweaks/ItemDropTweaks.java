@@ -3,15 +3,14 @@ package com.lumitier.itemdroptweaks;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
-import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.enchantment.Enchantment;
-import net.minecraft.enchantment.EnchantmentHelper;
-import net.minecraft.component.type.ItemEnchantmentsComponent;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.registry.Registries;
-import net.minecraft.util.Identifier;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -253,7 +252,7 @@ public final class ItemDropTweaks {
 		if (rules == null) {
 			return null;
 		}
-		ItemEnchantmentsComponent have = EnchantmentHelper.getEnchantments(stack);
+		ItemEnchantments have = EnchantmentHelper.getEnchantmentsForCrafting(stack);
 		for (ItemRule r : rules) {
 			if (matches(r, have)) {
 				return r.settings;
@@ -263,17 +262,17 @@ public final class ItemDropTweaks {
 	}
 
 	/** Exakter Vergleich: gleiche Verzauberungen, gleiche Stufen, nichts sonst. */
-	private static boolean matches(ItemRule rule, ItemEnchantmentsComponent have) {
-		if (rule.enchants.size() != have.getSize()) {
+	private static boolean matches(ItemRule rule, ItemEnchantments have) {
+		if (rule.enchants.size() != have.size()) {
 			return false;
 		}
 		if (rule.enchants.isEmpty()) {
 			return true;
 		}
-		for (RegistryEntry<Enchantment> e : have.getEnchantments()) {
+		for (Holder<Enchantment> e : have.keySet()) {
 			// getIdAsString ist eine Standardmethode ohne Optional - im
 			// Zeichenpfad zaehlt, dass hier nichts zusaetzlich entsteht.
-			Integer want = rule.enchants.get(e.getIdAsString());
+			Integer want = rule.enchants.get(e.getRegisteredName());
 			if (want == null || want != have.getLevel(e)) {
 				return false;
 			}
@@ -292,11 +291,11 @@ public final class ItemDropTweaks {
 		Map<Item, List<ItemRule>> next = new LinkedHashMap<>();
 		for (ItemRule r : itemRules) {
 			Identifier id = Identifier.tryParse(r.item);
-			if (id == null || !Registries.ITEM.containsId(id) || r.settings == null) {
+			if (id == null || !BuiltInRegistries.ITEM.containsKey(id) || r.settings == null) {
 				continue;
 			}
 			r.settings.sanitize();
-			next.computeIfAbsent(Registries.ITEM.get(id), k -> new ArrayList<>()).add(r);
+			next.computeIfAbsent(BuiltInRegistries.ITEM.getValue(id), k -> new ArrayList<>()).add(r);
 		}
 		// Regeln MIT Verzauberungen zuerst pruefen. Sonst faenge eine
 		// blanke Regel fuer dasselbe Item nie etwas - sie wuerde zwar
@@ -401,7 +400,7 @@ public final class ItemDropTweaks {
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
 	private static Path configPath() {
-		return FabricLoader.getInstance().getConfigDir().resolve(MOD_ID + ".json");
+		return com.lumitier.lumilib.Platform.configDir().resolve(MOD_ID + ".json");
 	}
 
 	/** Reines Daten-Transferobjekt fuer JSON. */

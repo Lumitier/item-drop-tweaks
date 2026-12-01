@@ -1,19 +1,18 @@
 package com.lumitier.itemdroptweaks.config;
 
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.widget.TextFieldWidget;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.registry.Registries;
-import net.minecraft.text.Text;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 
 /**
  * Kleines Fenster zum Aussuchen eines Items: Suchfeld oben, darunter ein
@@ -52,11 +51,11 @@ public final class ItemPickerScreen extends Screen {
 	/** Was gerade zur Suche passt. */
 	private final List<Item> shown = new ArrayList<>();
 
-	private TextFieldWidget search;
+	private EditBox search;
 	private int scroll;
 
 	public ItemPickerScreen(Screen parent, Consumer<Item> onPick, Predicate<Item> blocked) {
-		super(Text.translatable("itemdroptweaks.picker.title"));
+		super(Component.translatable("itemdroptweaks.picker.title"));
 		this.parent = parent;
 		this.onPick = onPick;
 		this.blocked = blocked;
@@ -65,8 +64,8 @@ public final class ItemPickerScreen extends Screen {
 	@Override
 	protected void init() {
 		if (all.isEmpty()) {
-			for (Item item : Registries.ITEM) {
-				if (item != net.minecraft.item.Items.AIR) {
+			for (Item item : BuiltInRegistries.ITEM) {
+				if (item != net.minecraft.world.item.Items.AIR) {
 					all.add(item);
 				}
 			}
@@ -75,18 +74,18 @@ public final class ItemPickerScreen extends Screen {
 		int gridW = COLUMNS * CELL;
 		int left = (this.width - gridW) / 2;
 
-		this.search = new TextFieldWidget(this.textRenderer, left, 30, gridW, 18,
-			Text.translatable("itemdroptweaks.picker.search"));
+		this.search = new EditBox(this.font, left, 30, gridW, 18,
+			Component.translatable("itemdroptweaks.picker.search"));
 		this.search.setMaxLength(48);
-		this.search.setPlaceholder(Text.translatable("itemdroptweaks.picker.search"));
-		this.search.setChangedListener(q -> {
+		this.search.setHint(Component.translatable("itemdroptweaks.picker.search"));
+		this.search.setResponder(q -> {
 			scroll = 0;
 			filter(q);
 		});
-		addDrawableChild(this.search);
+		addRenderableWidget(this.search);
 		setInitialFocus(this.search);
 
-		filter(this.search.getText());
+		filter(this.search.getValue());
 	}
 
 	/** Trefferliste neu bauen. Sucht in Anzeigename und Kennung. */
@@ -95,8 +94,8 @@ public final class ItemPickerScreen extends Screen {
 		String q = query == null ? "" : query.trim().toLowerCase(Locale.ROOT);
 		for (Item item : all) {
 			if (q.isEmpty()
-				|| item.getName().getString().toLowerCase(Locale.ROOT).contains(q)
-				|| Registries.ITEM.getId(item).toString().contains(q)) {
+				|| item.getName(item.getDefaultInstance()).getString().toLowerCase(Locale.ROOT).contains(q)
+				|| BuiltInRegistries.ITEM.getKey(item).toString().contains(q)) {
 				shown.add(item);
 			}
 		}
@@ -107,13 +106,13 @@ public final class ItemPickerScreen extends Screen {
 	// ------------------------------------------------------------------
 
 	@Override
-	public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-		super.render(context, mouseX, mouseY, delta);
+	public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+		super.extractRenderState(context, mouseX, mouseY, delta);
 
 		int gridW = COLUMNS * CELL;
 		int left = (this.width - gridW) / 2;
 
-		context.drawCenteredTextWithShadow(this.textRenderer, this.title,
+		context.centeredText(this.font, this.title,
 			this.width / 2, 12, 0xFFFFFFFF);
 
 		Item held = heldItem();
@@ -135,7 +134,7 @@ public final class ItemPickerScreen extends Screen {
 			if (hover) {
 				context.fill(x, y, x + CELL, y + CELL, 0x80FFFFFF);
 			}
-			context.drawItem(item.getDefaultStack(), x + 1, y + 1);
+			context.item(item.getDefaultInstance(), x + 1, y + 1);
 			// Belegtes Item: dunkler Schleier darueber, Klick geht ins Leere.
 			if (used) {
 				context.fill(x, y, x + CELL, y + CELL, 0xB0101010);
@@ -144,7 +143,7 @@ public final class ItemPickerScreen extends Screen {
 
 		// Fusszeile: Trefferzahl und Hinweis zum Blaettern.
 		String info = shown.size() + " / " + all.size();
-		context.drawCenteredTextWithShadow(this.textRenderer, Text.literal(info),
+		context.centeredText(this.font, Component.literal(info),
 			this.width / 2, TOP + ROWS * CELL + 6, 0xFFA0A0A0);
 
 		// Quickpick-Feld unter dem Raster, nur in einer Welt.
@@ -156,10 +155,10 @@ public final class ItemPickerScreen extends Screen {
 				&& mouseY >= qy && mouseY < qy + CELL;
 			context.fill(qx, qy, qx + gridW, qy + CELL,
 				usedHand ? 0x20FFFFFF : (hover ? 0x60FFFFFF : 0x30FFFFFF));
-			context.drawItem(held.getDefaultStack(), qx + 1, qy + 1);
-			context.drawText(this.textRenderer,
-				Text.translatable("itemdroptweaks.picker.in_hand", held.getName()),
-				qx + CELL + 4, qy + (CELL - this.textRenderer.fontHeight) / 2 + 1,
+			context.item(held.getDefaultInstance(), qx + 1, qy + 1);
+			context.text(this.font,
+				Component.translatable("itemdroptweaks.picker.in_hand", held.getName(held.getDefaultInstance())),
+				qx + CELL + 4, qy + (CELL - this.font.lineHeight) / 2 + 1,
 				usedHand ? 0xFF808080 : 0xFFFFFFFF, true);
 		}
 	}
@@ -169,7 +168,7 @@ public final class ItemPickerScreen extends Screen {
 	// ------------------------------------------------------------------
 
 	@Override
-	public boolean mouseClicked(net.minecraft.client.gui.Click click, boolean doubled) {
+	public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent click, boolean doubled) {
 		double mouseX = click.x();
 		double mouseY = click.y();
 
@@ -218,22 +217,22 @@ public final class ItemPickerScreen extends Screen {
 
 	private void pick(Item item) {
 		onPick.accept(item);
-		close();
+		onClose();
 	}
 
 	@Override
-	public void close() {
-		MinecraftClient client = this.client == null ? MinecraftClient.getInstance() : this.client;
-		client.setScreen(parent);
+	public void onClose() {
+		Minecraft client = this.minecraft == null ? Minecraft.getInstance() : this.minecraft;
+		client.gui.setScreen(parent);
 	}
 
 	/** Item in der Haupthand, oder null ausserhalb einer Welt. */
 	private static Item heldItem() {
-		MinecraftClient client = MinecraftClient.getInstance();
+		Minecraft client = Minecraft.getInstance();
 		if (client.player == null) {
 			return null;
 		}
-		ItemStack held = client.player.getMainHandStack();
+		ItemStack held = client.player.getMainHandItem();
 		return held.isEmpty() ? null : held.getItem();
 	}
 }

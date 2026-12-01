@@ -5,15 +5,13 @@ import com.lumitier.lumilib.api.LumiMod;
 import com.lumitier.lumilib.api.SettingsPage;
 import com.lumitier.itemdroptweaks.ItemDropTweaks;
 import com.lumitier.itemdroptweaks.config.ItemDropTweaksScreen;
-import net.fabricmc.loader.api.FabricLoader;
-import net.fabricmc.loader.api.ModContainer;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.text.Text;
-import net.minecraft.util.Identifier;
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -43,21 +41,16 @@ public final class LumiLibCompat {
 	private LumiLibCompat() {}
 
 	public static void register() {
-		ModContainer container = FabricLoader.getInstance()
-			.getModContainer(ItemDropTweaks.MOD_ID).orElse(null);
-
-		String version = container == null ? ""
-			: container.getMetadata().getVersion().getFriendlyString();
-		String name = container == null ? "Item Drop Tweaks"
-			: container.getMetadata().getName();
-		String summary = container == null ? ""
-			: container.getMetadata().getDescription();
+		
+		String version = com.lumitier.lumilib.Platform.version(ItemDropTweaks.MOD_ID).orElse("");
+		String name = com.lumitier.lumilib.Platform.name(ItemDropTweaks.MOD_ID).orElse("Item Drop Tweaks");
+		String summary = com.lumitier.lumilib.Platform.description(ItemDropTweaks.MOD_ID).orElse("");
 
 		LumiLibApi.register(new LumiMod(
 			ItemDropTweaks.MOD_ID,
-			Text.literal(name),
+			Component.literal(name),
 			version,
-			Text.literal(summary),
+			Component.literal(summary),
 			// Kein eigenes Sprite - LumiLib nimmt das Icon aus dem Jar.
 			null,
 			// Der bestehende YACL-Bildschirm. Sobald LumiLib Schieberegler
@@ -130,8 +123,8 @@ public final class LumiLibCompat {
 	}
 
 	/** Erste Zeile: nur der Name des Items. */
-	private static Text label(Item item, ItemDropTweaks.ItemRule r) {
-		return Text.literal(item == null ? r.item : item.getName().getString());
+	private static Component label(Item item, ItemDropTweaks.ItemRule r) {
+		return Component.literal(item == null ? r.item : item.getName(item.getDefaultInstance()).getString());
 	}
 
 	/**
@@ -146,7 +139,7 @@ public final class LumiLibCompat {
 	 * kleben und darunter nichts zu haben.
 	 */
 	@Nullable
-	private static Text enchantLine(ItemDropTweaks.ItemRule r) {
+	private static Component enchantLine(ItemDropTweaks.ItemRule r) {
 		if (r.enchants.isEmpty()) {
 			return null;
 		}
@@ -157,7 +150,7 @@ public final class LumiLibCompat {
 			}
 			sb.append(enchantName(e.getKey())).append(' ').append(roman(e.getValue()));
 		}
-		return Text.literal(sb.toString());
+		return Component.literal(sb.toString());
 	}
 
 	/**
@@ -173,23 +166,23 @@ public final class LumiLibCompat {
 		if (item == null) {
 			return null;
 		}
-		ItemStack stack = item.getDefaultStack();
+		ItemStack stack = item.getDefaultInstance();
 		if (r.enchants.isEmpty()) {
 			return stack;
 		}
-		MinecraftClient client = MinecraftClient.getInstance();
-		if (client.world == null) {
+		Minecraft client = Minecraft.getInstance();
+		if (client.level == null) {
 			return stack;
 		}
-		client.world.getRegistryManager().getOptional(RegistryKeys.ENCHANTMENT)
+		client.level.registryAccess().lookup(Registries.ENCHANTMENT)
 			.ifPresent(reg -> {
 				for (Map.Entry<String, Integer> e : r.enchants.entrySet()) {
 					Identifier id = Identifier.tryParse(e.getKey());
 					if (id == null) {
 						continue;
 					}
-					reg.getEntry(id).ifPresent(entry ->
-						stack.addEnchantment(entry, e.getValue()));
+					reg.get(id).ifPresent(entry ->
+						stack.enchant(entry, e.getValue()));
 				}
 			});
 		return stack;
@@ -282,8 +275,8 @@ public final class LumiLibCompat {
 			String key = e.getKey();
 			int level = e.getValue();
 			out.add(SettingsPage.ListRow.Entry.action(
-				BOOK,
-				Text.literal(enchantName(key) + " " + roman(level)),
+				book(),
+				Component.literal(enchantName(key) + " " + roman(level)),
 				() -> editEnchant(r, key, level)));
 		}
 		return out;
@@ -296,8 +289,15 @@ public final class LumiLibCompat {
 	 * Bild neu, und ein ItemStack je Zeile und Bild waere Muell fuer
 	 * nichts - das Buch sieht immer gleich aus.
 	 */
-	private static final ItemStack BOOK =
-		net.minecraft.item.Items.ENCHANTED_BOOK.getDefaultStack();
+	private static ItemStack book;
+
+	/** Erst beim ersten Zeichnen: 26.3 bindet die Item-Komponenten nach dem Laden der Mods. */
+	private static ItemStack book() {
+		if (book == null) {
+			book = net.minecraft.world.item.Items.ENCHANTED_BOOK.getDefaultInstance();
+		}
+		return book;
+	}
 
 	/** Stufe einer gesetzten Verzauberung aendern. */
 	private static void editEnchant(ItemDropTweaks.ItemRule r, String key, int current) {
@@ -305,7 +305,7 @@ public final class LumiLibCompat {
 		if (id == null) {
 			return;
 		}
-		LumiLibApi.openEnchantLevel(MinecraftClient.getInstance().currentScreen,
+		LumiLibApi.openEnchantLevel(Minecraft.getInstance().gui.screen(),
 			id, current,
 			(picked, level) -> {
 				r.enchants.put(picked.toString(), level);
@@ -326,8 +326,8 @@ public final class LumiLibCompat {
 	/** Item zu einer Kennung, oder null wenn es die Mod nicht gibt. */
 	private static Item resolve(String key) {
 		Identifier id = Identifier.tryParse(key);
-		return id != null && Registries.ITEM.containsId(id)
-			? Registries.ITEM.get(id)
+		return id != null && BuiltInRegistries.ITEM.containsKey(id)
+			? BuiltInRegistries.ITEM.getValue(id)
 			: null;
 	}
 
@@ -342,10 +342,10 @@ public final class LumiLibCompat {
 	 * durchgestrichen, das sagt genug.
 	 */
 	private static void openPicker() {
-		LumiLibApi.openItemPicker(MinecraftClient.getInstance().currentScreen,
+		LumiLibApi.openItemPicker(Minecraft.getInstance().gui.screen(),
 			item -> {
 				ItemDropTweaks.itemRules.add(new ItemDropTweaks.ItemRule(
-					Registries.ITEM.getId(item).toString(),
+					BuiltInRegistries.ITEM.getKey(item).toString(),
 					new ItemDropTweaks.ItemSettings(
 						ItemDropTweaks.scale,
 						ItemDropTweaks.glow,
@@ -357,7 +357,7 @@ public final class LumiLibCompat {
 
 	/** Oeffnet den Verzauberungswaehler fuer diese Regel. */
 	private static void openEnchantPicker(ItemDropTweaks.ItemRule r) {
-		LumiLibApi.openEnchantPicker(MinecraftClient.getInstance().currentScreen,
+		LumiLibApi.openEnchantPicker(Minecraft.getInstance().gui.screen(),
 			(id, level) -> {
 				r.enchants.put(id.toString(), level);
 				apply();

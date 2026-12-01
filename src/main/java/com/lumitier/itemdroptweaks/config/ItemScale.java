@@ -1,6 +1,6 @@
 package com.lumitier.itemdroptweaks.config;
 
-import net.minecraft.item.Item;
+import net.minecraft.world.item.Item;
 
 /**
  * Eine Zeile der Liste "Groesse je Item": welches Item, welcher Faktor.
