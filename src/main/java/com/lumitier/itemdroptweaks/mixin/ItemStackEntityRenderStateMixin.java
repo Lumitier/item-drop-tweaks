@@ -1,7 +1,7 @@
 package com.lumitier.itemdroptweaks.mixin;
 
 import com.lumitier.itemdroptweaks.duck.ItemCountHolder;
-import net.minecraft.client.render.entity.state.ItemStackEntityRenderState;
+import net.minecraft.client.renderer.entity.state.ItemClusterRenderState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 
@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.Unique;
  * Reines Datenfeld, keine Injektion in Vanilla-Code - damit kollisionsfrei
  * gegenueber jeder anderen Mod, die denselben RenderState benutzt.
  */
-@Mixin(ItemStackEntityRenderState.class)
+@Mixin(ItemClusterRenderState.class)
 public class ItemStackEntityRenderStateMixin implements ItemCountHolder {
 
 	@Unique

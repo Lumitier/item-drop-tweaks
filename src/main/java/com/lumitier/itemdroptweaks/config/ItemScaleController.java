@@ -1,22 +1,21 @@
 package com.lumitier.itemdroptweaks.config;
 
 import com.lumitier.itemdroptweaks.ItemDropTweaks;
+import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import dev.isxander.yacl3.api.Controller;
 import dev.isxander.yacl3.api.ListOptionEntry;
 import dev.isxander.yacl3.api.Option;
 import dev.isxander.yacl3.api.utils.Dimension;
 import dev.isxander.yacl3.gui.AbstractWidget;
 import dev.isxander.yacl3.gui.YACLScreen;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.cursor.StandardCursors;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.text.Text;
-
 import java.util.Locale;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 /**
  * Eine Listenzeile mit Item-Bild, Name und Regler - alles nebeneinander.
@@ -67,8 +66,8 @@ public final class ItemScaleController implements Controller<ItemScale> {
 	}
 
 	@Override
-	public Text formatValue() {
-		return Text.literal(text(current()));
+	public Component formatValue() {
+		return Component.literal(text(current()));
 	}
 
 	@Override
@@ -143,11 +142,11 @@ public final class ItemScaleController implements Controller<ItemScale> {
 
 	/** Item in der Haupthand, oder Stein ausserhalb einer Welt. */
 	private static Item heldItem() {
-		MinecraftClient client = MinecraftClient.getInstance();
+		Minecraft client = Minecraft.getInstance();
 		if (client.player == null) {
 			return Items.STONE;
 		}
-		ItemStack held = client.player.getMainHandStack();
+		ItemStack held = client.player.getMainHandItem();
 		return held.isEmpty() ? Items.STONE : held.getItem();
 	}
 
@@ -192,7 +191,7 @@ public final class ItemScaleController implements Controller<ItemScale> {
 		// --------------------------------------------------------------
 
 		@Override
-		public void render(DrawContext context, int mouseX, int mouseY, float delta) {
+		public void render(GuiGraphics context, int mouseX, int mouseY, float delta) {
 			Dimension<Integer> d = getDimension();
 			this.hovered = isMouseOver(mouseX, mouseY);
 			boolean open = this.hovered || focused;
@@ -200,28 +199,28 @@ public final class ItemScaleController implements Controller<ItemScale> {
 
 			ItemScale value = control.current();
 			int centreY = d.y() + d.height() / 2;
-			int textY = centreY - this.textRenderer.fontHeight / 2;
+			int textY = centreY - this.textRenderer.lineHeight / 2;
 
 			// Bild. getDefaultStack baut hier einen Stapel pro Bild - in
 			// einem Menue ist das unbedenklich, anders als im Spiel.
 			int iconX = d.x() + PAD;
-			context.drawItem(value.item().getDefaultStack(), iconX, centreY - ICON / 2);
+			context.renderItem(value.item().getDefaultInstance(), iconX, centreY - ICON / 2);
 
 			// Zahl rechtsbuendig. Liegt die Maus auf der Zeile, rueckt sie
 			// genau um die Reglerbreite nach links - wie bei YACL.
 			String number = text(value);
-			int numberX = d.xLimit() - PAD - this.textRenderer.getWidth(number);
+			int numberX = d.xLimit() - PAD - this.textRenderer.width(number);
 			if (open) {
 				numberX -= trackWidth() + 6 + THUMB_W / 2;
 			}
-			context.drawText(this.textRenderer, number, numberX, textY, COL_LIGHT, true);
+			context.drawString(this.textRenderer, number, numberX, textY, COL_LIGHT, true);
 
 			// Name dazwischen, gekuerzt auf den verbleibenden Platz.
 			int nameX = iconX + ICON + GAP;
 			int room = numberX - GAP - nameX;
 			if (room > 0) {
 				String name = fit(value.item().getName().getString(), room);
-				context.drawText(this.textRenderer, name, nameX, textY,
+				context.drawString(this.textRenderer, name, nameX, textY,
 					control.clashes() ? COL_CLASH : COL_LIGHT, true);
 			}
 
@@ -240,9 +239,9 @@ public final class ItemScaleController implements Controller<ItemScale> {
 			// einen, sonst laesst sie ihn stehen, also bleibt dieser hier
 			// bestehen.
 			if (dragging || (open && overSlider(mouseX, mouseY))) {
-				context.setCursor(StandardCursors.RESIZE_EW);
+				context.requestCursor(CursorTypes.RESIZE_EW);
 			} else if (this.hovered) {
-				context.setCursor(StandardCursors.POINTING_HAND);
+				context.requestCursor(CursorTypes.POINTING_HAND);
 			}
 		}
 
@@ -255,7 +254,7 @@ public final class ItemScaleController implements Controller<ItemScale> {
 		 * geschaetzt, damit die Zeile neben einem echten YACL-Regler nicht
 		 * auffaellt.
 		 */
-		private void drawSlider(DrawContext context, int centreY, float value) {
+		private void drawSlider(GuiGraphics context, int centreY, float value) {
 			int x = trackX();
 			int w = trackWidth();
 			int top = centreY - THUMB_H / 2;
@@ -275,15 +274,15 @@ public final class ItemScaleController implements Controller<ItemScale> {
 
 		/** Kuerzt auf eine Pixelbreite und haengt Auslassungspunkte an. */
 		private String fit(String text, int maxWidth) {
-			if (this.textRenderer.getWidth(text) <= maxWidth) {
+			if (this.textRenderer.width(text) <= maxWidth) {
 				return text;
 			}
-			int room = maxWidth - this.textRenderer.getWidth("...");
+			int room = maxWidth - this.textRenderer.width("...");
 			if (room <= 0) {
 				return "";
 			}
 			int end = text.length();
-			while (end > 0 && this.textRenderer.getWidth(text.substring(0, end)) > room) {
+			while (end > 0 && this.textRenderer.width(text.substring(0, end)) > room) {
 				end--;
 			}
 			return text.substring(0, end) + "...";
@@ -377,8 +376,8 @@ public final class ItemScaleController implements Controller<ItemScale> {
 		 * Optionen, nicht am Bildschirm, und ueberleben das.
 		 */
 		private void openSettings() {
-			MinecraftClient client = MinecraftClient.getInstance();
-			Screen back = client.currentScreen;
+			Minecraft client = Minecraft.getInstance();
+			Screen back = client.screen;
 			playDownSound();
 			client.setScreen(ItemSettingsScreen.create(back, control.current(),
 				// Beim Speichern: das Item kommt aus der Zeile, nicht aus dem
@@ -454,11 +453,11 @@ public final class ItemScaleController implements Controller<ItemScale> {
 
 		/** Rechtsklick: Item aus der Hand uebernehmen, wenn noch frei. */
 		private boolean takeHeldItem() {
-			MinecraftClient client = MinecraftClient.getInstance();
+			Minecraft client = Minecraft.getInstance();
 			if (client.player == null) {
 				return false;
 			}
-			ItemStack held = client.player.getMainHandStack();
+			ItemStack held = client.player.getMainHandItem();
 			if (held.isEmpty() || control.taken(held.getItem())) {
 				return false;
 			}

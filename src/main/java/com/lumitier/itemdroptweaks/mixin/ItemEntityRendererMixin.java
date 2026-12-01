@@ -5,16 +5,16 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.lumitier.itemdroptweaks.ItemDropTweaks;
 import com.lumitier.itemdroptweaks.duck.ItemCountHolder;
-import net.minecraft.client.render.LightmapTextureManager;
-import net.minecraft.client.render.command.OrderedRenderCommandQueue;
-import net.minecraft.client.render.entity.ItemEntityRenderer;
-import net.minecraft.client.render.entity.state.ItemEntityRenderState;
-import net.minecraft.client.render.entity.state.ItemStackEntityRenderState;
-import net.minecraft.client.render.state.CameraRenderState;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.entity.ItemEntity;
-import net.minecraft.util.math.Box;
-import net.minecraft.util.math.random.Random;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.ItemEntityRenderer;
+import net.minecraft.client.renderer.entity.state.ItemClusterRenderState;
+import net.minecraft.client.renderer.entity.state.ItemEntityRenderState;
+import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.phys.AABB;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -63,12 +63,12 @@ public class ItemEntityRendererMixin {
 	// ------------------------------------------------------------------
 
 	@Inject(
-		method = "render(Lnet/minecraft/client/render/entity/state/ItemEntityRenderState;Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/command/OrderedRenderCommandQueue;Lnet/minecraft/client/render/state/CameraRenderState;)V",
+		method = "submit(Lnet/minecraft/client/renderer/entity/state/ItemEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/CameraRenderState;)V",
 		at = @At("HEAD"),
 		cancellable = true
 	)
-	private void itemdroptweaks$maybeSkip(ItemEntityRenderState state, MatrixStack matrices,
-	                                      OrderedRenderCommandQueue queue, CameraRenderState camera,
+	private void itemdroptweaks$maybeSkip(ItemEntityRenderState state, PoseStack matrices,
+	                                      SubmitNodeCollector queue, CameraRenderState camera,
 	                                      CallbackInfo ci) {
 		if (ItemDropTweaks.active() && !ItemDropTweaks.renderDrops) {
 			ci.cancel();
@@ -81,18 +81,18 @@ public class ItemEntityRendererMixin {
 	// ------------------------------------------------------------------
 
 	@Inject(
-		method = "updateRenderState(Lnet/minecraft/entity/ItemEntity;Lnet/minecraft/client/render/entity/state/ItemEntityRenderState;F)V",
+		method = "extractRenderState(Lnet/minecraft/world/entity/item/ItemEntity;Lnet/minecraft/client/renderer/entity/state/ItemEntityRenderState;F)V",
 		at = @At("RETURN")
 	)
 	private void itemdroptweaks$updateState(ItemEntity entity, ItemEntityRenderState state,
 	                                        float tickDelta, CallbackInfo ci) {
-		int count = entity.getStack().getCount();
+		int count = entity.getItem().getCount();
 		((ItemCountHolder) state).itemdroptweaks$setCount(count);
 
 		// Eigene Einstellungen dieses Items: einmal hier nachschlagen,
 		// nicht im Zeichenpfad. null heisst "steht nicht in der Liste".
 		ItemDropTweaks.ItemSettings own =
-			ItemDropTweaks.settingsFor(entity.getStack());
+			ItemDropTweaks.settingsFor(entity.getItem());
 
 		// Fertige Groesse gleich mitablegen. Der Zeichenpfad liest dann
 		// nur noch diesen Float und rechnet nichts mehr.
@@ -106,7 +106,7 @@ public class ItemEntityRendererMixin {
 		}
 
 		if (ItemDropTweaks.copiesByCount) {
-			state.renderedAmount = ItemDropTweaks.copiesFor(count);
+			state.count = ItemDropTweaks.copiesFor(count);
 		}
 
 		// Schatten und Leuchten: Listeneintrag schlaegt die allgemeine
@@ -120,7 +120,7 @@ public class ItemEntityRendererMixin {
 			own != null ? own.glow : ItemDropTweaks.glow, 0, 15);
 		if (g > 0) {
 			// Nie abdunkeln: nur anheben, wenn das Umgebungslicht niedriger ist.
-			state.light = Math.max(state.light, LightmapTextureManager.pack(g, g));
+			state.lightCoords = Math.max(state.lightCoords, LightTexture.pack(g, g));
 		}
 	}
 
@@ -130,11 +130,11 @@ public class ItemEntityRendererMixin {
 	// ------------------------------------------------------------------
 
 	@WrapOperation(
-		method = "render(Lnet/minecraft/client/render/entity/state/ItemEntityRenderState;Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/command/OrderedRenderCommandQueue;Lnet/minecraft/client/render/state/CameraRenderState;)V",
-		at = @At(value = "INVOKE", target = "Lnet/minecraft/client/render/entity/ItemEntityRenderer;render(Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/command/OrderedRenderCommandQueue;ILnet/minecraft/client/render/entity/state/ItemStackEntityRenderState;Lnet/minecraft/util/math/random/Random;Lnet/minecraft/util/math/Box;)V")
+		method = "submit(Lnet/minecraft/client/renderer/entity/state/ItemEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/CameraRenderState;)V",
+		at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/ItemEntityRenderer;submitMultipleFromCount(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;ILnet/minecraft/client/renderer/entity/state/ItemClusterRenderState;Lnet/minecraft/util/RandomSource;Lnet/minecraft/world/phys/AABB;)V")
 	)
-	private void itemdroptweaks$scaled(MatrixStack matrices, OrderedRenderCommandQueue queue, int light,
-	                                   ItemStackEntityRenderState state, Random random, Box box,
+	private void itemdroptweaks$scaled(PoseStack matrices, SubmitNodeCollector queue, int light,
+	                                   ItemClusterRenderState state, RandomSource random, AABB box,
 	                                   Operation<Void> original) {
 		// Schon in updateRenderState ausgerechnet.
 		float f = ((ItemCountHolder) state).itemdroptweaks$getItemScale();
@@ -144,10 +144,10 @@ public class ItemEntityRendererMixin {
 			return;
 		}
 
-		matrices.push();
+		matrices.pushPose();
 		matrices.scale(f, f, f);
 		original.call(matrices, queue, light, state, random, box);
-		matrices.pop();
+		matrices.popPose();
 	}
 
 	// ------------------------------------------------------------------
@@ -156,8 +156,8 @@ public class ItemEntityRendererMixin {
 	// ------------------------------------------------------------------
 
 	@ModifyExpressionValue(
-		method = "render(Lnet/minecraft/client/render/entity/state/ItemEntityRenderState;Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/command/OrderedRenderCommandQueue;Lnet/minecraft/client/render/state/CameraRenderState;)V",
-		at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/ItemEntity;getRotation(FF)F")
+		method = "submit(Lnet/minecraft/client/renderer/entity/state/ItemEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/CameraRenderState;)V",
+		at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/item/ItemEntity;getSpin(FF)F")
 	)
 	private float itemdroptweaks$spin(float original) {
 		if (!ItemDropTweaks.active()) {
@@ -173,7 +173,7 @@ public class ItemEntityRendererMixin {
 	// ------------------------------------------------------------------
 
 	@ModifyExpressionValue(
-		method = "render(Lnet/minecraft/client/render/entity/state/ItemEntityRenderState;Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/command/OrderedRenderCommandQueue;Lnet/minecraft/client/render/state/CameraRenderState;)V",
+		method = "submit(Lnet/minecraft/client/renderer/entity/state/ItemEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/CameraRenderState;)V",
 		at = @At(value = "CONSTANT", args = "floatValue=10.0")
 	)
 	private float itemdroptweaks$bobDivisor(float original) {
@@ -195,7 +195,7 @@ public class ItemEntityRendererMixin {
 	 * statt staerker; dann gehoert hier ordinal = 1 hin.
 	 */
 	@ModifyExpressionValue(
-		method = "render(Lnet/minecraft/client/render/entity/state/ItemEntityRenderState;Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/command/OrderedRenderCommandQueue;Lnet/minecraft/client/render/state/CameraRenderState;)V",
+		method = "submit(Lnet/minecraft/client/renderer/entity/state/ItemEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/CameraRenderState;)V",
 		at = @At(value = "CONSTANT", args = "floatValue=0.1", ordinal = 0)
 	)
 	private float itemdroptweaks$bobHeight(float original) {
@@ -221,7 +221,7 @@ public class ItemEntityRendererMixin {
 	// ------------------------------------------------------------------
 
 	@ModifyExpressionValue(
-		method = "render(Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/command/OrderedRenderCommandQueue;ILnet/minecraft/client/render/entity/state/ItemStackEntityRenderState;Lnet/minecraft/util/math/random/Random;Lnet/minecraft/util/math/Box;)V",
+		method = "submitMultipleFromCount(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;ILnet/minecraft/client/renderer/entity/state/ItemClusterRenderState;Lnet/minecraft/util/RandomSource;Lnet/minecraft/world/phys/AABB;)V",
 		at = @At(value = "CONSTANT", args = "floatValue=0.15")
 	)
 	private static float itemdroptweaks$spread(float original) {
