@@ -9,13 +9,12 @@ import dev.isxander.yacl3.api.YetAnotherConfigLib;
 import dev.isxander.yacl3.api.controller.BooleanControllerBuilder;
 import dev.isxander.yacl3.api.controller.FloatSliderControllerBuilder;
 import dev.isxander.yacl3.api.controller.IntegerSliderControllerBuilder;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.item.Item;
-import net.minecraft.text.Text;
-
 import java.util.function.Consumer;
 import java.util.function.Predicate;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.Item;
 
 /**
  * Alle Einstellungen EINES Items - als echter YACL-Bildschirm.
@@ -85,7 +84,7 @@ public final class ItemSettingsScreen {
 					.name(name("item_change"))
 					.description(describe("item_change"))
 					.text(name("item_change.action"))
-					.action(screen -> MinecraftClient.getInstance().setScreen(
+					.action(screen -> Minecraft.getInstance().gui.setScreen(
 						new ItemPickerScreen(screen, onItem, blocked)))
 					.build())
 
@@ -120,13 +119,13 @@ public final class ItemSettingsScreen {
 			.generateScreen(parent);
 	}
 
-	private static Text name(String id) {
-		return Text.translatable("itemdroptweaks.option." + id);
+	private static Component name(String id) {
+		return Component.translatable("itemdroptweaks.option." + id);
 	}
 
 	private static OptionDescription describe(String id) {
 		return OptionDescription.createBuilder()
-			.text(Text.translatable("itemdroptweaks.option." + id + ".desc"))
+			.text(Component.translatable("itemdroptweaks.option." + id + ".desc"))
 			.build();
 	}
 }

@@ -11,16 +11,14 @@ import dev.isxander.yacl3.api.controller.BooleanControllerBuilder;
 import dev.isxander.yacl3.api.controller.ColorControllerBuilder;
 import dev.isxander.yacl3.api.controller.FloatSliderControllerBuilder;
 import dev.isxander.yacl3.api.controller.IntegerSliderControllerBuilder;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.item.Item;
-import net.minecraft.registry.Registries;
-import net.minecraft.text.Text;
-import net.minecraft.util.Identifier;
-
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 
 /**
  * YACL-Config-Screen, gleicher Aufbau wie bei Experience Orb Tweaks:
@@ -42,13 +40,13 @@ public final class ItemDropTweaksScreen {
 
 	private ItemDropTweaksScreen() {}
 
-	private static Text key(String id) {
-		return Text.translatable("itemdroptweaks.option." + id);
+	private static Component key(String id) {
+		return Component.translatable("itemdroptweaks.option." + id);
 	}
 
 	private static OptionDescription desc(String id) {
 		return OptionDescription.createBuilder()
-			.text(Text.translatable("itemdroptweaks.option." + id + ".desc"))
+			.text(Component.translatable("itemdroptweaks.option." + id + ".desc"))
 			.build();
 	}
 
@@ -127,10 +125,10 @@ public final class ItemDropTweaksScreen {
 				continue;
 			}
 			Identifier id = Identifier.tryParse(r.item);
-			if (id == null || !Registries.ITEM.containsId(id)) {
+			if (id == null || !BuiltInRegistries.ITEM.containsKey(id)) {
 				continue;
 			}
-			out.add(new ItemScale(Registries.ITEM.get(id),
+			out.add(new ItemScale(BuiltInRegistries.ITEM.getValue(id),
 				r.settings.scale, r.settings.glow, r.settings.shadow));
 		}
 		return out;
@@ -151,7 +149,7 @@ public final class ItemDropTweaksScreen {
 		List<ItemDropTweaks.ItemRule> keep = new ArrayList<>();
 		for (ItemDropTweaks.ItemRule r : ItemDropTweaks.itemRules) {
 			Identifier id = Identifier.tryParse(r.item);
-			boolean unknown = id == null || !Registries.ITEM.containsId(id);
+			boolean unknown = id == null || !BuiltInRegistries.ITEM.containsKey(id);
 			if (!r.enchants.isEmpty() || unknown) {
 				keep.add(r);
 			}
@@ -164,7 +162,7 @@ public final class ItemDropTweaksScreen {
 				continue;
 			}
 			ItemDropTweaks.itemRules.add(new ItemDropTweaks.ItemRule(
-				Registries.ITEM.getId(v.item()).toString(),
+				BuiltInRegistries.ITEM.getKey(v.item()).toString(),
 				new ItemDropTweaks.ItemSettings(v.scale(), v.glow(), v.shadow())));
 		}
 		ItemDropTweaks.rebuildItemIndex();
@@ -184,21 +182,21 @@ public final class ItemDropTweaksScreen {
 
 	public static Screen create(Screen parent) {
 		return YetAnotherConfigLib.createBuilder()
-			.title(Text.translatable("itemdroptweaks.title"))
+			.title(Component.translatable("itemdroptweaks.title"))
 
 			// ================= Tab 1: General =================
 			.category(ConfigCategory.createBuilder()
-				.name(Text.translatable("itemdroptweaks.category.general"))
+				.name(Component.translatable("itemdroptweaks.category.general"))
 				.option(toggle("mod_enabled", true,
 					() -> ItemDropTweaks.enabled, v -> ItemDropTweaks.enabled = v))
 				.build())
 
 			// ================= Tab 2: Item Drops =================
 			.category(ConfigCategory.createBuilder()
-				.name(Text.translatable("itemdroptweaks.category.drops"))
+				.name(Component.translatable("itemdroptweaks.category.drops"))
 
 				.group(OptionGroup.createBuilder()
-					.name(Text.translatable("itemdroptweaks.group.general"))
+					.name(Component.translatable("itemdroptweaks.group.general"))
 					.option(toggle("render_drops", true,
 						() -> ItemDropTweaks.renderDrops, v -> ItemDropTweaks.renderDrops = v))
 					.option(intSlider("glow", 0, 0, 15, 1,
@@ -206,7 +204,7 @@ public final class ItemDropTweaksScreen {
 					.build())
 
 				.group(OptionGroup.createBuilder()
-					.name(Text.translatable("itemdroptweaks.group.scale"))
+					.name(Component.translatable("itemdroptweaks.group.scale"))
 					.option(slider("scale", 1.0F, 0.1F, 3.0F, 0.05F,
 						() -> ItemDropTweaks.scale, v -> ItemDropTweaks.scale = v))
 					.option(toggle("scale_shadow", true,
@@ -216,7 +214,7 @@ public final class ItemDropTweaksScreen {
 				.group(itemScaleList())
 
 				.group(OptionGroup.createBuilder()
-					.name(Text.translatable("itemdroptweaks.group.animation"))
+					.name(Component.translatable("itemdroptweaks.group.animation"))
 					.option(slider("spin_speed", 1.0F, 0.0F, 5.0F, 0.05F,
 						() -> ItemDropTweaks.spinSpeed, v -> ItemDropTweaks.spinSpeed = v))
 					.option(slider("bob_speed", 1.0F, 0.0F, 5.0F, 0.05F,
@@ -226,13 +224,13 @@ public final class ItemDropTweaksScreen {
 					.build())
 
 				.group(OptionGroup.createBuilder()
-					.name(Text.translatable("itemdroptweaks.group.pile"))
+					.name(Component.translatable("itemdroptweaks.group.pile"))
 					.option(slider("spread", 1.0F, 0.0F, 3.0F, 0.05F,
 						() -> ItemDropTweaks.spread, v -> ItemDropTweaks.spread = v))
 					.build())
 
 				.group(OptionGroup.createBuilder()
-					.name(Text.translatable("itemdroptweaks.group.stack_size"))
+					.name(Component.translatable("itemdroptweaks.group.stack_size"))
 					.option(toggle("copies_by_count", false,
 						() -> ItemDropTweaks.copiesByCount, v -> ItemDropTweaks.copiesByCount = v))
 					.option(intSlider("max_copies", 8, 1, 16, 1,
