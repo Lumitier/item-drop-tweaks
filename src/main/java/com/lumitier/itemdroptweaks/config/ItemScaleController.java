@@ -9,7 +9,6 @@ import dev.isxander.yacl3.gui.AbstractWidget;
 import dev.isxander.yacl3.gui.YACLScreen;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.cursor.StandardCursors;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -239,11 +238,8 @@ public final class ItemScaleController implements Controller<ItemScale> {
 			// Zeiger. Die Liste drumherum setzt nur ueber ihrem Rollbalken
 			// einen, sonst laesst sie ihn stehen, also bleibt dieser hier
 			// bestehen.
-			if (dragging || (open && overSlider(mouseX, mouseY))) {
-				context.setCursor(StandardCursors.RESIZE_EW);
-			} else if (this.hovered) {
-				context.setCursor(StandardCursors.POINTING_HAND);
-			}
+			// 1.21.8 kennt noch keine Mauszeiger-Formen - der Zeiger bleibt
+			// der normale Pfeil.
 		}
 
 		/**

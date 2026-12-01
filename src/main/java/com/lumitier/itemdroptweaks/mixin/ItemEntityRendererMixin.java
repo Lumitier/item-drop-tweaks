@@ -6,11 +6,10 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.lumitier.itemdroptweaks.ItemDropTweaks;
 import com.lumitier.itemdroptweaks.duck.ItemCountHolder;
 import net.minecraft.client.render.LightmapTextureManager;
-import net.minecraft.client.render.command.OrderedRenderCommandQueue;
+import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.ItemEntityRenderer;
 import net.minecraft.client.render.entity.state.ItemEntityRenderState;
 import net.minecraft.client.render.entity.state.ItemStackEntityRenderState;
-import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.util.math.Box;
@@ -63,12 +62,12 @@ public class ItemEntityRendererMixin {
 	// ------------------------------------------------------------------
 
 	@Inject(
-		method = "render(Lnet/minecraft/client/render/entity/state/ItemEntityRenderState;Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/command/OrderedRenderCommandQueue;Lnet/minecraft/client/render/state/CameraRenderState;)V",
+		method = "render(Lnet/minecraft/client/render/entity/state/ItemEntityRenderState;Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumerProvider;I)V",
 		at = @At("HEAD"),
 		cancellable = true
 	)
 	private void itemdroptweaks$maybeSkip(ItemEntityRenderState state, MatrixStack matrices,
-	                                      OrderedRenderCommandQueue queue, CameraRenderState camera,
+	                                      VertexConsumerProvider consumers, int light,
 	                                      CallbackInfo ci) {
 		if (ItemDropTweaks.active() && !ItemDropTweaks.renderDrops) {
 			ci.cancel();
@@ -101,6 +100,9 @@ public class ItemEntityRendererMixin {
 			: 1.0F;
 		((ItemCountHolder) state).itemdroptweaks$setItemScale(finalScale);
 
+		// Der RenderState wird wiederverwendet - Faktoren immer neu setzen.
+		((ItemCountHolder) state).itemdroptweaks$setShadowScale(1.0F);
+		((ItemCountHolder) state).itemdroptweaks$setGlow(0);
 		if (!ItemDropTweaks.active()) {
 			return;
 		}
@@ -112,16 +114,14 @@ public class ItemEntityRendererMixin {
 		// Schatten und Leuchten: Listeneintrag schlaegt die allgemeine
 		// Einstellung, sonst gilt die allgemeine.
 		boolean shadow = own != null ? own.shadow : ItemDropTweaks.scaleShadow;
-		if (shadow) {
-			state.shadowRadius *= finalScale;
-		}
+		// 1.21.8: angewendet in EntityRenderDispatcherMixin.
+		((ItemCountHolder) state).itemdroptweaks$setShadowScale(shadow ? finalScale : 1.0F);
 
 		int g = ItemDropTweaks.clampInt(
 			own != null ? own.glow : ItemDropTweaks.glow, 0, 15);
-		if (g > 0) {
-			// Nie abdunkeln: nur anheben, wenn das Umgebungslicht niedriger ist.
-			state.light = Math.max(state.light, LightmapTextureManager.pack(g, g));
-		}
+		// 1.21.8: Licht steht nicht im RenderState, sondern kommt als
+		// Parameter in render(). Hier nur merken, angewendet wird es dort.
+		((ItemCountHolder) state).itemdroptweaks$setGlow(g);
 	}
 
 	// ------------------------------------------------------------------
@@ -130,10 +130,10 @@ public class ItemEntityRendererMixin {
 	// ------------------------------------------------------------------
 
 	@WrapOperation(
-		method = "render(Lnet/minecraft/client/render/entity/state/ItemEntityRenderState;Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/command/OrderedRenderCommandQueue;Lnet/minecraft/client/render/state/CameraRenderState;)V",
-		at = @At(value = "INVOKE", target = "Lnet/minecraft/client/render/entity/ItemEntityRenderer;render(Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/command/OrderedRenderCommandQueue;ILnet/minecraft/client/render/entity/state/ItemStackEntityRenderState;Lnet/minecraft/util/math/random/Random;Lnet/minecraft/util/math/Box;)V")
+		method = "render(Lnet/minecraft/client/render/entity/state/ItemEntityRenderState;Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumerProvider;I)V",
+		at = @At(value = "INVOKE", target = "Lnet/minecraft/client/render/entity/ItemEntityRenderer;renderStack(Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumerProvider;ILnet/minecraft/client/render/entity/state/ItemStackEntityRenderState;Lnet/minecraft/util/math/random/Random;Lnet/minecraft/util/math/Box;)V")
 	)
-	private void itemdroptweaks$scaled(MatrixStack matrices, OrderedRenderCommandQueue queue, int light,
+	private void itemdroptweaks$scaled(MatrixStack matrices, VertexConsumerProvider queue, int light,
 	                                   ItemStackEntityRenderState state, Random random, Box box,
 	                                   Operation<Void> original) {
 		// Schon in updateRenderState ausgerechnet.
@@ -156,7 +156,7 @@ public class ItemEntityRendererMixin {
 	// ------------------------------------------------------------------
 
 	@ModifyExpressionValue(
-		method = "render(Lnet/minecraft/client/render/entity/state/ItemEntityRenderState;Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/command/OrderedRenderCommandQueue;Lnet/minecraft/client/render/state/CameraRenderState;)V",
+		method = "render(Lnet/minecraft/client/render/entity/state/ItemEntityRenderState;Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumerProvider;I)V",
 		at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/ItemEntity;getRotation(FF)F")
 	)
 	private float itemdroptweaks$spin(float original) {
@@ -173,7 +173,7 @@ public class ItemEntityRendererMixin {
 	// ------------------------------------------------------------------
 
 	@ModifyExpressionValue(
-		method = "render(Lnet/minecraft/client/render/entity/state/ItemEntityRenderState;Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/command/OrderedRenderCommandQueue;Lnet/minecraft/client/render/state/CameraRenderState;)V",
+		method = "render(Lnet/minecraft/client/render/entity/state/ItemEntityRenderState;Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumerProvider;I)V",
 		at = @At(value = "CONSTANT", args = "floatValue=10.0")
 	)
 	private float itemdroptweaks$bobDivisor(float original) {
@@ -195,7 +195,7 @@ public class ItemEntityRendererMixin {
 	 * statt staerker; dann gehoert hier ordinal = 1 hin.
 	 */
 	@ModifyExpressionValue(
-		method = "render(Lnet/minecraft/client/render/entity/state/ItemEntityRenderState;Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/command/OrderedRenderCommandQueue;Lnet/minecraft/client/render/state/CameraRenderState;)V",
+		method = "render(Lnet/minecraft/client/render/entity/state/ItemEntityRenderState;Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumerProvider;I)V",
 		at = @At(value = "CONSTANT", args = "floatValue=0.1", ordinal = 0)
 	)
 	private float itemdroptweaks$bobHeight(float original) {
@@ -221,7 +221,7 @@ public class ItemEntityRendererMixin {
 	// ------------------------------------------------------------------
 
 	@ModifyExpressionValue(
-		method = "render(Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/command/OrderedRenderCommandQueue;ILnet/minecraft/client/render/entity/state/ItemStackEntityRenderState;Lnet/minecraft/util/math/random/Random;Lnet/minecraft/util/math/Box;)V",
+		method = "renderStack(Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumerProvider;ILnet/minecraft/client/render/entity/state/ItemStackEntityRenderState;Lnet/minecraft/util/math/random/Random;Lnet/minecraft/util/math/Box;)V",
 		at = @At(value = "CONSTANT", args = "floatValue=0.15")
 	)
 	private static float itemdroptweaks$spread(float original) {
@@ -229,5 +229,20 @@ public class ItemEntityRendererMixin {
 			return original;
 		}
 		return original * ItemDropTweaks.clamp(ItemDropTweaks.spread, 0.0F, 3.0F);
+	}
+
+	// Leuchten anwenden: das Licht ist auf 1.21.8 ein Parameter von render().
+	// Nie abdunkeln: nur anheben, wenn das Umgebungslicht niedriger ist.
+	@org.spongepowered.asm.mixin.injection.ModifyVariable(
+		method = "render(Lnet/minecraft/client/render/entity/state/ItemEntityRenderState;Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumerProvider;I)V",
+		at = @At("HEAD"),
+		argsOnly = true
+	)
+	private int itemdroptweaks$glowLight(int light, ItemEntityRenderState state) {
+		int g = ((ItemCountHolder) state).itemdroptweaks$getGlow();
+		if (!ItemDropTweaks.active() || g <= 0) {
+			return light;
+		}
+		return Math.max(light, LightmapTextureManager.pack(g, g));
 	}
 }

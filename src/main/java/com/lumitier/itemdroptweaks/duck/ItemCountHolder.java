@@ -25,4 +25,14 @@ public interface ItemCountHolder {
 	float itemdroptweaks$getItemScale();
 
 	void itemdroptweaks$setItemScale(float factor);
+
+	/** Leuchten (0 = aus). 1.21.8 hat kein Licht im RenderState, deshalb hier. */
+	int itemdroptweaks$getGlow();
+
+	void itemdroptweaks$setGlow(int glow);
+
+	/** Faktor fuer den Schattenradius (1.21.8: Radius steht nicht im RenderState). */
+	float itemdroptweaks$getShadowScale();
+
+	void itemdroptweaks$setShadowScale(float factor);
 }

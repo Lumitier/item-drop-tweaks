@@ -39,4 +39,30 @@ public class ItemStackEntityRenderStateMixin implements ItemCountHolder {
 	public void itemdroptweaks$setItemScale(float factor) {
 		this.itemdroptweaks$itemScale = factor;
 	}
+
+	@Unique
+	private int itemdroptweaks$glow;
+
+	@Override
+	public int itemdroptweaks$getGlow() {
+		return this.itemdroptweaks$glow;
+	}
+
+	@Override
+	public void itemdroptweaks$setGlow(int glow) {
+		this.itemdroptweaks$glow = glow;
+	}
+
+	@Unique
+	private float itemdroptweaks$shadowScale = 1.0F;
+
+	@Override
+	public float itemdroptweaks$getShadowScale() {
+		return this.itemdroptweaks$shadowScale;
+	}
+
+	@Override
+	public void itemdroptweaks$setShadowScale(float factor) {
+		this.itemdroptweaks$shadowScale = factor;
+	}
 }
