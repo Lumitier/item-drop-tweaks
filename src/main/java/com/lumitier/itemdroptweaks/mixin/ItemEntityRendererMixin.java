@@ -13,6 +13,11 @@ import net.minecraft.client.render.entity.state.ItemStackEntityRenderState;
 import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.ItemEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.text.MutableText;
+import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.random.Random;
 import org.spongepowered.asm.mixin.Mixin;
@@ -121,6 +126,26 @@ public class ItemEntityRendererMixin {
 		if (g > 0) {
 			// Nie abdunkeln: nur anheben, wenn das Umgebungslicht niedriger ist.
 			state.light = Math.max(state.light, LightmapTextureManager.pack(g, g));
+		}
+
+		// Name ueber dem Item. Vanilla zeichnet ihn selbst: ItemEntityRenderer
+		// ruft am Ende super.render(), und EntityRenderer zeichnet displayName
+		// an nameLabelPos. Wir fuellen nur die beiden Felder.
+		float range = ItemDropTweaks.labelRange;
+		if (ItemDropTweaks.labels && state.squaredDistanceToCamera <= range * range) {
+			ItemStack stack = entity.getStack();
+			MutableText label = stack.getName().copy().formatted(stack.getRarity().getFormatting());
+			if (ItemDropTweaks.labelCount && count > 1) {
+				label.append(Text.literal(" \u00d7" + count).formatted(Formatting.GRAY));
+			}
+			state.displayName = label;
+			// Knapp ueber dem hoechsten Punkt des Schwebens, mit der Groesse
+			// mitwachsend. Vanilla legt beim Zeichnen noch 0.5 drauf.
+			float bob = ItemDropTweaks.clamp(ItemDropTweaks.bobHeight, 0.0F, 3.0F);
+			state.nameLabelPos = new Vec3d(0.0, 0.1F * bob + 0.45F * finalScale, 0.0);
+			// Nie durch Waende: wie bei einem schleichenden Spieler nur sichtbar,
+			// wenn das Item selbst zu sehen ist.
+			state.sneaking = true;
 		}
 	}
 
