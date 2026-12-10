@@ -142,7 +142,7 @@ public class ItemEntityRendererMixin {
 			// Knapp ueber dem hoechsten Punkt des Schwebens, mit der Groesse
 			// mitwachsend. Vanilla legt beim Zeichnen noch 0.5 drauf.
 			float bob = ItemDropTweaks.clamp(ItemDropTweaks.bobHeight, 0.0F, 3.0F);
-			state.nameLabelPos = new Vec3d(0.0, 0.1F * bob + 0.45F * finalScale, 0.0);
+			state.nameLabelPos = new Vec3d(0.0, 0.1F * bob + 0.25F * finalScale - 0.05F, 0.0);
 			// Nie durch Waende: wie bei einem schleichenden Spieler nur sichtbar,
 			// wenn das Item selbst zu sehen ist.
 			state.sneaking = true;
