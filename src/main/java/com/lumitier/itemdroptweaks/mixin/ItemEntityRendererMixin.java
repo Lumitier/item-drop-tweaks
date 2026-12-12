@@ -15,6 +15,11 @@ import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.ChatFormatting;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -121,6 +126,26 @@ public class ItemEntityRendererMixin {
 		if (g > 0) {
 			// Nie abdunkeln: nur anheben, wenn das Umgebungslicht niedriger ist.
 			state.lightCoords = Math.max(state.lightCoords, LightTexture.pack(g, g));
+		}
+
+		// Name ueber dem Item. Vanilla zeichnet ihn selbst: ItemEntityRenderer
+		// ruft am Ende super.submit(), und EntityRenderer zeichnet nameTag
+		// an nameTagAttachment. Wir fuellen nur die beiden Felder.
+		float range = ItemDropTweaks.labelRange;
+		if (ItemDropTweaks.labels && state.distanceToCameraSq <= range * range) {
+			ItemStack stack = entity.getItem();
+			MutableComponent label = stack.getHoverName().copy().withStyle(stack.getRarity().color());
+			if (ItemDropTweaks.labelCount && count > 1) {
+				label.append(Component.literal(" \u00d7" + count).withStyle(ChatFormatting.GRAY));
+			}
+			state.nameTag = label;
+			// Knapp ueber dem hoechsten Punkt des Schwebens, mit der Groesse
+			// mitwachsend. Vanilla legt beim Zeichnen noch 0.5 drauf.
+			float bob = ItemDropTweaks.clamp(ItemDropTweaks.bobHeight, 0.0F, 3.0F);
+			state.nameTagAttachment = new Vec3(0.0, 0.1F * bob + 0.25F * finalScale - 0.05F, 0.0);
+			// Nie durch Waende: wie bei einem schleichenden Spieler nur sichtbar,
+			// wenn das Item selbst zu sehen ist.
+			state.isDiscrete = true;
 		}
 	}
 

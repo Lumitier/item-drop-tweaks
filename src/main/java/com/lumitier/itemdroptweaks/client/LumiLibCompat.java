@@ -403,6 +403,13 @@ public final class LumiLibCompat {
 			.section("pile")
 				.slider("spread", 0.0F, 3.0F, 0.05F,
 					() -> ItemDropTweaks.spread, v -> ItemDropTweaks.spread = v, 1.0F)
+			.section("labels")
+				.toggle("labels",
+					() -> ItemDropTweaks.labels, v -> ItemDropTweaks.labels = v, false)
+				.slider("label_range", 2.0F, 32.0F, 1.0F,
+					() -> ItemDropTweaks.labelRange, v -> ItemDropTweaks.labelRange = v, 8.0F)
+				.toggle("label_count",
+					() -> ItemDropTweaks.labelCount, v -> ItemDropTweaks.labelCount = v, true)
 			.section("per_item")
 				.list("item_list", LumiLibCompat::itemEntries,
 					LumiLibCompat::openPicker, LumiLibCompat::removeItem, 0)
