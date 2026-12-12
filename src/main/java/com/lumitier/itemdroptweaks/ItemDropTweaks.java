@@ -5,7 +5,7 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -303,7 +303,7 @@ public final class ItemDropTweaks {
 	public static void rebuildItemIndex() {
 		Map<Item, List<ItemRule>> next = new LinkedHashMap<>();
 		for (ItemRule r : itemRules) {
-			Identifier id = Identifier.tryParse(r.item);
+			ResourceLocation id = ResourceLocation.tryParse(r.item);
 			if (id == null || !BuiltInRegistries.ITEM.containsKey(id) || r.settings == null) {
 				continue;
 			}

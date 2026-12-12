@@ -1,7 +1,6 @@
 package com.lumitier.itemdroptweaks.config;
 
 import com.lumitier.itemdroptweaks.ItemDropTweaks;
-import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import dev.isxander.yacl3.api.Controller;
 import dev.isxander.yacl3.api.ListOptionEntry;
 import dev.isxander.yacl3.api.Option;
@@ -238,11 +237,8 @@ public final class ItemScaleController implements Controller<ItemScale> {
 			// Zeiger. Die Liste drumherum setzt nur ueber ihrem Rollbalken
 			// einen, sonst laesst sie ihn stehen, also bleibt dieser hier
 			// bestehen.
-			if (dragging || (open && overSlider(mouseX, mouseY))) {
-				context.requestCursor(CursorTypes.RESIZE_EW);
-			} else if (this.hovered) {
-				context.requestCursor(CursorTypes.POINTING_HAND);
-			}
+			// 1.21.8 kennt noch keine Mauszeiger-Formen - der Zeiger bleibt
+			// der normale Pfeil.
 		}
 
 		/**

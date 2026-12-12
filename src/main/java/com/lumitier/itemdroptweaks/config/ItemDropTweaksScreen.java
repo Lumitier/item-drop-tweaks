@@ -18,7 +18,7 @@ import java.util.Map;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 /**
  * YACL-Config-Screen, gleicher Aufbau wie bei Experience Orb Tweaks:
@@ -124,7 +124,7 @@ public final class ItemDropTweaksScreen {
 			if (!r.enchants.isEmpty() || r.settings == null) {
 				continue;
 			}
-			Identifier id = Identifier.tryParse(r.item);
+			ResourceLocation id = ResourceLocation.tryParse(r.item);
 			if (id == null || !BuiltInRegistries.ITEM.containsKey(id)) {
 				continue;
 			}
@@ -148,7 +148,7 @@ public final class ItemDropTweaksScreen {
 		// loeschen.
 		List<ItemDropTweaks.ItemRule> keep = new ArrayList<>();
 		for (ItemDropTweaks.ItemRule r : ItemDropTweaks.itemRules) {
-			Identifier id = Identifier.tryParse(r.item);
+			ResourceLocation id = ResourceLocation.tryParse(r.item);
 			boolean unknown = id == null || !BuiltInRegistries.ITEM.containsKey(id);
 			if (!r.enchants.isEmpty() || unknown) {
 				keep.add(r);

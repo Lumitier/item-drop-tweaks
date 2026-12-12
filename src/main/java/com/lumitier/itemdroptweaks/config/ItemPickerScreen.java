@@ -168,9 +168,7 @@ public final class ItemPickerScreen extends Screen {
 	// ------------------------------------------------------------------
 
 	@Override
-	public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent click, boolean doubled) {
-		double mouseX = click.x();
-		double mouseY = click.y();
+	public boolean mouseClicked(double mouseX, double mouseY, int button) {
 
 		int gridW = COLUMNS * CELL;
 		int left = (this.width - gridW) / 2;
@@ -204,7 +202,7 @@ public final class ItemPickerScreen extends Screen {
 				return true;
 			}
 		}
-		return super.mouseClicked(click, doubled);
+		return super.mouseClicked(mouseX, mouseY, button);
 	}
 
 	@Override
