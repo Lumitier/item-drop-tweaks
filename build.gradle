@@ -51,7 +51,7 @@ dependencies {
 	// LumiLib: ab dieser Version PFLICHT (fabric.mod.json), aber
 	// NICHT mitbuendeln. Der Nutzer installiert sie einmal, nicht
 	// fuenfmal in fuenf Jars.
-	compileOnly "com.lumitier.lumilib:lumilib:2.3.0"
+	compileOnly "com.lumitier.lumilib:lumilib:2.4.0-beta.1"
 
 	// YACLs Laufzeit-Abhaengigkeit, mitgebuendelt (sonst NoClassDefFoundError
 	// org/quiltmc/parsers/json/gson/GsonWriter beim Start).
