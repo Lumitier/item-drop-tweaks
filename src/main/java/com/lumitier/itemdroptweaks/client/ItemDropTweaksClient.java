@@ -21,16 +21,5 @@ public class ItemDropTweaksClient {
 		com.lumitier.itemdroptweaks.ItemDropTweaks.load();
 		LOGGER.info("[Item Drop Tweaks] Client-Init ok. (Phase 1: Geruest + Config, noch keine Renderer-Hooks.)");
 
-		// LumiLib ist optional - deshalb erst fragen, dann anfassen.
-		// Der Fang um Throwable ist Absicht: LumiLib hat einen eigenen
-		// Versionsrhythmus. Aendert sich dort etwas, soll DIESE Mod
-		// weiterlaufen und nur nicht im Hub auftauchen.
-		if (com.lumitier.lumilib.Platform.isModLoaded("lumilib")) {
-			try {
-				LumiLibCompat.register();
-			} catch (Throwable t) {
-				LOGGER.warn("[Item Drop Tweaks] LumiLib-Anmeldung fehlgeschlagen.", t);
-			}
-		}
 	}
 }
