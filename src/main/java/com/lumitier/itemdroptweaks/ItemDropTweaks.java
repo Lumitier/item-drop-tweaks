@@ -89,6 +89,19 @@ public final class ItemDropTweaks {
 	public static volatile float spread = 1.0F;
 
 	// ------------------------------------------------------------------
+	// Namen ueber den Items. Aus = Vanilla.
+	// ------------------------------------------------------------------
+
+	/** Namen (und Anzahl) ueber fallengelassenen Items anzeigen. */
+	public static volatile boolean labels = false;
+
+	/** Bis zu dieser Entfernung in Bloecken. */
+	public static volatile float labelRange = 8.0F;
+
+	/** Die Anzahl hinter den Namen schreiben, ab 2 Stueck. */
+	public static volatile boolean labelCount = true;
+
+	// ------------------------------------------------------------------
 	// Stapelgroessen-Darstellung
 	//
 	// Vanilla: getRenderedAmount() liefert 1/2/3/4/5 bei 1/16/32/48/darueber.
@@ -380,16 +393,13 @@ public final class ItemDropTweaks {
 		bobSpeed  = clamp(bobSpeed,  0.0F, 5.0F);
 		bobHeight = clamp(bobHeight, 0.0F, 3.0F);
 		spread    = clamp(spread,    0.0F, 3.0F);
+		labelRange = clamp(labelRange, 2.0F, 32.0F);
 		maxCopies = clampInt(maxCopies, 1, 16);
 		scaleMax  = clamp(scaleMax, 1.0F, 3.0F);
 		countMax  = clampInt(countMax, 64, 100000);
 		for (ItemRule r : itemRules) {
-			ItemSettings v = r.settings;
-			if (v == null) {
-				continue;
-			}
-			if (v != null) {
-				v.sanitize();
+			if (r.settings != null) {
+				r.settings.sanitize();
 			}
 		}
 	}
@@ -415,6 +425,9 @@ public final class ItemDropTweaks {
 		float bobSpeed = 1.0F;
 		float bobHeight = 1.0F;
 		float spread = 1.0F;
+		boolean labels = false;
+		float labelRange = 8.0F;
+		boolean labelCount = true;
 		boolean copiesByCount = false;
 		int maxCopies = 8;
 		boolean scaleByCount = false;
@@ -473,6 +486,9 @@ public final class ItemDropTweaks {
 						bobSpeed      = d.bobSpeed;
 						bobHeight     = d.bobHeight;
 						spread        = d.spread;
+						labels        = d.labels;
+						labelRange    = d.labelRange;
+						labelCount    = d.labelCount;
 						copiesByCount = d.copiesByCount;
 						maxCopies     = d.maxCopies;
 						scaleByCount  = d.scaleByCount;
@@ -531,6 +547,9 @@ public final class ItemDropTweaks {
 			d.bobSpeed      = bobSpeed;
 			d.bobHeight     = bobHeight;
 			d.spread        = spread;
+			d.labels        = labels;
+			d.labelRange    = labelRange;
+			d.labelCount    = labelCount;
 			d.copiesByCount = copiesByCount;
 			d.maxCopies     = maxCopies;
 			d.scaleByCount  = scaleByCount;

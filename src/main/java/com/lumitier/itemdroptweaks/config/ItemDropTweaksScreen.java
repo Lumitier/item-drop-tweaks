@@ -230,6 +230,16 @@ public final class ItemDropTweaksScreen {
 					.build())
 
 				.group(OptionGroup.createBuilder()
+					.name(Component.translatable("itemdroptweaks.group.labels"))
+					.option(toggle("labels", false,
+						() -> ItemDropTweaks.labels, v -> ItemDropTweaks.labels = v))
+					.option(slider("label_range", 8.0F, 2.0F, 32.0F, 1.0F,
+						() -> ItemDropTweaks.labelRange, v -> ItemDropTweaks.labelRange = v))
+					.option(toggle("label_count", true,
+						() -> ItemDropTweaks.labelCount, v -> ItemDropTweaks.labelCount = v))
+					.build())
+
+				.group(OptionGroup.createBuilder()
 					.name(Component.translatable("itemdroptweaks.group.stack_size"))
 					.option(toggle("copies_by_count", false,
 						() -> ItemDropTweaks.copiesByCount, v -> ItemDropTweaks.copiesByCount = v))
