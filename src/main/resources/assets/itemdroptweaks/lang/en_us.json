@@ -52,5 +52,12 @@
   "itemdroptweaks.group.rule": "Values",
   "itemdroptweaks.group.rule_enchants": "Condition",
   "itemdroptweaks.option.enchant_list": "Enchantments",
-  "itemdroptweaks.option.enchant_list.desc": "The rule only applies if the item has EXACTLY these enchantments – same ones, same levels, none extra. Click a row to change its level."
+  "itemdroptweaks.option.enchant_list.desc": "The rule only applies if the item has EXACTLY these enchantments – same ones, same levels, none extra. Click a row to change its level.",
+  "itemdroptweaks.group.labels": "Names",
+  "itemdroptweaks.option.labels": "Show names",
+  "itemdroptweaks.option.labels.desc": "Writes the item's name above dropped items nearby, in its rarity colour. Never through walls.",
+  "itemdroptweaks.option.label_range": "Range",
+  "itemdroptweaks.option.label_range.desc": "Up to how many blocks away names are shown.",
+  "itemdroptweaks.option.label_count": "Show amount",
+  "itemdroptweaks.option.label_count.desc": "Adds the amount after the name, from two items up."
 }

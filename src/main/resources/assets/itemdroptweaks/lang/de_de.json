@@ -52,5 +52,12 @@
   "itemdroptweaks.group.rule": "Werte",
   "itemdroptweaks.group.rule_enchants": "Bedingung",
   "itemdroptweaks.option.enchant_list": "Verzauberungen",
-  "itemdroptweaks.option.enchant_list.desc": "Die Regel greift nur, wenn das Item GENAU diese Verzauberungen hat – gleiche Verzauberungen, gleiche Stufen, keine zusätzliche. Zum Ändern auf eine Zeile klicken."
+  "itemdroptweaks.option.enchant_list.desc": "Die Regel greift nur, wenn das Item GENAU diese Verzauberungen hat – gleiche Verzauberungen, gleiche Stufen, keine zusätzliche. Zum Ändern auf eine Zeile klicken.",
+  "itemdroptweaks.group.labels": "Namen",
+  "itemdroptweaks.option.labels": "Namen anzeigen",
+  "itemdroptweaks.option.labels.desc": "Schreibt den Namen über fallengelassene Items in der Nähe, in der Farbe ihrer Seltenheit. Nie durch Wände.",
+  "itemdroptweaks.option.label_range": "Reichweite",
+  "itemdroptweaks.option.label_range.desc": "Bis zu wie vielen Blöcken Entfernung die Namen erscheinen.",
+  "itemdroptweaks.option.label_count": "Anzahl anzeigen",
+  "itemdroptweaks.option.label_count.desc": "Schreibt die Anzahl hinter den Namen, ab zwei Stück."
 }
