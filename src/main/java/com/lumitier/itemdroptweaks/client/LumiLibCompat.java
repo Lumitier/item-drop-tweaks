@@ -396,19 +396,19 @@ public final class LumiLibCompat {
 				.intSlider("glow", 0, 15, 1,
 					() -> ItemDropTweaks.glow, v -> ItemDropTweaks.glow = v, 0)
 			.section("scale")
-				.slider("scale", 0.1F, 3.0F, 0.05F,
+				.slider("scale", 0.1F, ItemDropTweaks.VANILLA, 0.05F,
 					() -> ItemDropTweaks.scale, v -> ItemDropTweaks.scale = v, 1.0F)
 				.toggle("scale_shadow",
 					() -> ItemDropTweaks.scaleShadow, v -> ItemDropTweaks.scaleShadow = v, true)
 			.section("animation")
 				.slider("spin_speed", 0.0F, 5.0F, 0.05F,
 					() -> ItemDropTweaks.spinSpeed, v -> ItemDropTweaks.spinSpeed = v, 1.0F)
-				.slider("bob_speed", 0.0F, 5.0F, 0.05F,
+				.slider("bob_speed", 0.0F, ItemDropTweaks.VANILLA, 0.05F,
 					() -> ItemDropTweaks.bobSpeed, v -> ItemDropTweaks.bobSpeed = v, 1.0F)
-				.slider("bob_height", 0.0F, 3.0F, 0.05F,
+				.slider("bob_height", 0.0F, ItemDropTweaks.VANILLA, 0.05F,
 					() -> ItemDropTweaks.bobHeight, v -> ItemDropTweaks.bobHeight = v, 1.0F)
 			.section("pile")
-				.slider("spread", 0.0F, 3.0F, 0.05F,
+				.slider("spread", 0.0F, ItemDropTweaks.VANILLA, 0.05F,
 					() -> ItemDropTweaks.spread, v -> ItemDropTweaks.spread = v, 1.0F)
 			.section("labels")
 				.toggle("labels",
@@ -427,8 +427,8 @@ public final class LumiLibCompat {
 					() -> ItemDropTweaks.maxCopies, v -> ItemDropTweaks.maxCopies = v, 8)
 				.toggle("scale_by_count",
 					() -> ItemDropTweaks.scaleByCount, v -> ItemDropTweaks.scaleByCount = v, false)
-				.slider("scale_max", 1.0F, 3.0F, 0.1F,
-					() -> ItemDropTweaks.scaleMax, v -> ItemDropTweaks.scaleMax = v, 1.5F)
+				.slider("scale_min", ItemDropTweaks.SCALE_MIN_LOW, ItemDropTweaks.VANILLA, 0.05F,
+					() -> ItemDropTweaks.scaleMin, v -> ItemDropTweaks.scaleMin = v, 0.5F)
 				.intSlider("count_max", 64, 100000, 64,
 					() -> ItemDropTweaks.countMax, v -> ItemDropTweaks.countMax = v, 1024)
 			.save(ItemDropTweaks::save)

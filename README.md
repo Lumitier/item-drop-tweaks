@@ -27,10 +27,11 @@ of copies, through size, or both.
 
 ## Features
 
-- **Scale, self-illumination and shadow scaling**
-- **Spin speed and bobbing** — slow them down, speed them up, or freeze
-  them entirely
-- **Pile spread** — stack the copies on top of each other or scatter them
+- **Scale, self-illumination and shadow scaling** — smaller than vanilla,
+  never bigger
+- **Spin speed and bobbing** — slow them down or freeze them
+  entirely; spin can also go faster
+- **Pile spread** — pull the copies closer together
 - **Copies and size by stack size** on a logarithmic scale
 - **Hide dropped items** entirely
 - Purely client-side: works on any server, no gameplay changes, no network
@@ -51,13 +52,23 @@ Every setting applies instantly, no restart needed.
 | | Scale Settings | Scale, scale shadow |
 | | Animation Settings | Spin speed, bob speed, bob height |
 | | Pile Settings | Copy spread |
-| | Stack Size Settings | Copies by stack size, max copies, scale by stack size, max scale, max stack size |
+| | Stack Size Settings | Copies by stack size, max copies, scale by stack size, single item size, max stack size |
 
 Available in **English** and **German** — the screen follows your game
 language.
 
 Settings live in `config/itemdroptweaks.json`. Invalid values are clamped
 to valid ranges on load, and a broken file falls back to the defaults.
+
+## Fair by design
+
+Size, pile spread, bob height and bob speed only go **down** from vanilla. A
+bigger item could stick out next to a door or a narrow wall and give away what
+is behind it, so the mod doesn't allow it. The limit also applies to values
+typed into the config file.
+
+"Scale by stack size" works the same way: small stacks are drawn smaller, full
+ones keep their normal size. Item names never show through walls.
 
 ## A note on stack sizes
 

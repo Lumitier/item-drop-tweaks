@@ -60,6 +60,22 @@ public final class ItemDropTweaks {
 	}
 
 	// ------------------------------------------------------------------
+	// FAIR: NIE AUFFAELLIGER ALS VANILLA
+	//
+	// Groesse, Streuung, Schwebehoehe und Schwebetempo gehen nur nach unten.
+	// Groessere Items ragten neben Tueren und schmalen Bloecken heraus und
+	// verrieten, was dahinter liegt - das waere ein Vorteil gegenueber
+	// Spielern ohne die Mod. Diese Grenze gilt ueberall, auch fuer Werte, die
+	// jemand von Hand in die Datei schreibt.
+	// ------------------------------------------------------------------
+
+	/** Obergrenze fuer alles, was ein Item groesser oder auffaelliger macht. */
+	public static final float VANILLA = 1.0F;
+
+	/** Kleinste Groesse, die "Groesse nach Stapelgroesse" waehlen kann. */
+	public static final float SCALE_MIN_LOW = 0.2F;
+
+	// ------------------------------------------------------------------
 	// Darstellung. Alle Defaults entsprechen exakt Vanilla - frisch
 	// installiert aendert sich nichts.
 	// ------------------------------------------------------------------
@@ -116,11 +132,11 @@ public final class ItemDropTweaks {
 	/** Obergrenze der Kopien. Vanilla deckelt bei 5. */
 	public static volatile int maxCopies = 8;
 
-	/** Grosse Stapel zusaetzlich vergroessern. */
+	/** Kleine Stapel kleiner zeichnen. Volle Stapel behalten ihre Groesse. */
 	public static volatile boolean scaleByCount = false;
 
-	/** Maximaler Groessenfaktor am oberen Ende des Bereichs. */
-	public static volatile float scaleMax = 1.5F;
+	/** Groesse eines einzelnen Items, wenn scaleByCount an ist. */
+	public static volatile float scaleMin = 0.5F;
 
 	/** Stapelgroesse, die als oberes Ende der Skala gilt. */
 	public static volatile int countMax = 1024;
@@ -131,7 +147,7 @@ public final class ItemDropTweaks {
 
 	/** Kleinster und groesster Faktor, den eine Zeile annehmen darf. */
 	public static final float ITEM_MIN = 0.0F;
-	public static final float ITEM_MAX = 2.5F;
+	public static final float ITEM_MAX = VANILLA;
 
 	/**
 	 * Was fuer ein einzelnes Item gilt.
@@ -355,19 +371,19 @@ public final class ItemDropTweaks {
 	public static float totalScale(int count, ItemSettings own) {
 		float f = own != null
 			? clamp(own.scale, ITEM_MIN, ITEM_MAX)
-			: clamp(scale, 0.1F, 3.0F);
+			: clamp(scale, 0.1F, VANILLA);
 		if (scaleByCount) {
 			f *= scaleFor(count);
 		}
 		// 0 ist erlaubt und heisst unsichtbar - das ist eine gueltige
 		// Einstellung, kein Fehler.
-		return clamp(f, 0.0F, 3.0F);
+		return clamp(f, 0.0F, VANILLA);
 	}
 
-	/** Groessenfaktor nach Stapelgroesse, 1.0 .. scaleMax. */
+	/** Groessenfaktor nach Stapelgroesse, scaleMin .. 1.0. */
 	public static float scaleFor(int count) {
-		float max = clamp(scaleMax, 1.0F, 3.0F);
-		return 1.0F + (max - 1.0F) * fraction(count);
+		float min = clamp(scaleMin, SCALE_MIN_LOW, VANILLA);
+		return min + (VANILLA - min) * fraction(count);
 	}
 
 	// ------------------------------------------------------------------
@@ -388,14 +404,14 @@ public final class ItemDropTweaks {
 	/** Alle Werte in gueltige Bereiche zwingen. */
 	public static void sanitize() {
 		glow      = clampInt(glow, 0, 15);
-		scale     = clamp(scale,     0.1F, 3.0F);
+		scale     = clamp(scale,     0.1F, VANILLA);
 		spinSpeed = clamp(spinSpeed, 0.0F, 5.0F);
-		bobSpeed  = clamp(bobSpeed,  0.0F, 5.0F);
-		bobHeight = clamp(bobHeight, 0.0F, 3.0F);
-		spread    = clamp(spread,    0.0F, 3.0F);
+		bobSpeed  = clamp(bobSpeed,  0.0F, VANILLA);
+		bobHeight = clamp(bobHeight, 0.0F, VANILLA);
+		spread    = clamp(spread,    0.0F, VANILLA);
 		labelRange = clamp(labelRange, 2.0F, 32.0F);
 		maxCopies = clampInt(maxCopies, 1, 16);
-		scaleMax  = clamp(scaleMax, 1.0F, 3.0F);
+		scaleMin  = clamp(scaleMin, SCALE_MIN_LOW, VANILLA);
 		countMax  = clampInt(countMax, 64, 100000);
 		for (ItemRule r : itemRules) {
 			if (r.settings != null) {
@@ -431,7 +447,7 @@ public final class ItemDropTweaks {
 		boolean copiesByCount = false;
 		int maxCopies = 8;
 		boolean scaleByCount = false;
-		float scaleMax = 1.5F;
+		float scaleMin = 0.5F;
 		int countMax = 1024;
 		/**
 		 * Rohform, damit auch die alte Fassung noch gelesen wird: dort
@@ -492,7 +508,7 @@ public final class ItemDropTweaks {
 						copiesByCount = d.copiesByCount;
 						maxCopies     = d.maxCopies;
 						scaleByCount  = d.scaleByCount;
-						scaleMax      = d.scaleMax;
+						scaleMin      = d.scaleMin;
 						countMax      = d.countMax;
 						itemRules.clear();
 						if (d.itemRules != null && !d.itemRules.isEmpty()) {
@@ -553,7 +569,7 @@ public final class ItemDropTweaks {
 			d.copiesByCount = copiesByCount;
 			d.maxCopies     = maxCopies;
 			d.scaleByCount  = scaleByCount;
-			d.scaleMax      = scaleMax;
+			d.scaleMin      = scaleMin;
 			d.countMax      = countMax;
 			// itemScales bleibt leer: Eine neu geschriebene Datei soll nur
 			// noch die heutige Form enthalten. Gelesen wird die alte

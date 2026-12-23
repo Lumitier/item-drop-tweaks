@@ -207,7 +207,7 @@ public final class ItemDropTweaksScreen {
 
 				.group(OptionGroup.createBuilder()
 					.name(Text.translatable("itemdroptweaks.group.scale"))
-					.option(slider("scale", 1.0F, 0.1F, 3.0F, 0.05F,
+					.option(slider("scale", 1.0F, 0.1F, ItemDropTweaks.VANILLA, 0.05F,
 						() -> ItemDropTweaks.scale, v -> ItemDropTweaks.scale = v))
 					.option(toggle("scale_shadow", true,
 						() -> ItemDropTweaks.scaleShadow, v -> ItemDropTweaks.scaleShadow = v))
@@ -219,15 +219,15 @@ public final class ItemDropTweaksScreen {
 					.name(Text.translatable("itemdroptweaks.group.animation"))
 					.option(slider("spin_speed", 1.0F, 0.0F, 5.0F, 0.05F,
 						() -> ItemDropTweaks.spinSpeed, v -> ItemDropTweaks.spinSpeed = v))
-					.option(slider("bob_speed", 1.0F, 0.0F, 5.0F, 0.05F,
+					.option(slider("bob_speed", 1.0F, 0.0F, ItemDropTweaks.VANILLA, 0.05F,
 						() -> ItemDropTweaks.bobSpeed, v -> ItemDropTweaks.bobSpeed = v))
-					.option(slider("bob_height", 1.0F, 0.0F, 3.0F, 0.05F,
+					.option(slider("bob_height", 1.0F, 0.0F, ItemDropTweaks.VANILLA, 0.05F,
 						() -> ItemDropTweaks.bobHeight, v -> ItemDropTweaks.bobHeight = v))
 					.build())
 
 				.group(OptionGroup.createBuilder()
 					.name(Text.translatable("itemdroptweaks.group.pile"))
-					.option(slider("spread", 1.0F, 0.0F, 3.0F, 0.05F,
+					.option(slider("spread", 1.0F, 0.0F, ItemDropTweaks.VANILLA, 0.05F,
 						() -> ItemDropTweaks.spread, v -> ItemDropTweaks.spread = v))
 					.build())
 
@@ -249,8 +249,8 @@ public final class ItemDropTweaksScreen {
 						() -> ItemDropTweaks.maxCopies, v -> ItemDropTweaks.maxCopies = v))
 					.option(toggle("scale_by_count", false,
 						() -> ItemDropTweaks.scaleByCount, v -> ItemDropTweaks.scaleByCount = v))
-					.option(slider("scale_max", 1.5F, 1.0F, 3.0F, 0.1F,
-						() -> ItemDropTweaks.scaleMax, v -> ItemDropTweaks.scaleMax = v))
+					.option(slider("scale_min", 0.5F, ItemDropTweaks.SCALE_MIN_LOW, ItemDropTweaks.VANILLA, 0.05F,
+						() -> ItemDropTweaks.scaleMin, v -> ItemDropTweaks.scaleMin = v))
 					.option(intSlider("count_max", 1024, 64, 100000, 64,
 						() -> ItemDropTweaks.countMax, v -> ItemDropTweaks.countMax = v))
 					.build())

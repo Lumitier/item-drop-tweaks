@@ -141,7 +141,7 @@ public class ItemEntityRendererMixin {
 			state.displayName = label;
 			// Knapp ueber dem hoechsten Punkt des Schwebens, mit der Groesse
 			// mitwachsend. Vanilla legt beim Zeichnen noch 0.5 drauf.
-			float bob = ItemDropTweaks.clamp(ItemDropTweaks.bobHeight, 0.0F, 3.0F);
+			float bob = ItemDropTweaks.clamp(ItemDropTweaks.bobHeight, 0.0F, ItemDropTweaks.VANILLA);
 			state.nameLabelPos = new Vec3d(0.0, 0.1F * bob + 0.25F * finalScale - 0.05F, 0.0);
 			// Nie durch Waende: wie bei einem schleichenden Spieler nur sichtbar,
 			// wenn das Item selbst zu sehen ist.
@@ -205,7 +205,7 @@ public class ItemEntityRendererMixin {
 		if (!ItemDropTweaks.active()) {
 			return original;
 		}
-		float sp = ItemDropTweaks.clamp(ItemDropTweaks.bobSpeed, 0.0F, 5.0F);
+		float sp = ItemDropTweaks.clamp(ItemDropTweaks.bobSpeed, 0.0F, ItemDropTweaks.VANILLA);
 		if (sp <= 0.001F) {
 			return 1.0E9F;
 		}
@@ -227,7 +227,7 @@ public class ItemEntityRendererMixin {
 		if (!ItemDropTweaks.active()) {
 			return original;
 		}
-		return original * ItemDropTweaks.clamp(ItemDropTweaks.bobHeight, 0.0F, 3.0F);
+		return original * ItemDropTweaks.clamp(ItemDropTweaks.bobHeight, 0.0F, ItemDropTweaks.VANILLA);
 	}
 
 	// ------------------------------------------------------------------
@@ -253,6 +253,6 @@ public class ItemEntityRendererMixin {
 		if (!ItemDropTweaks.active()) {
 			return original;
 		}
-		return original * ItemDropTweaks.clamp(ItemDropTweaks.spread, 0.0F, 3.0F);
+		return original * ItemDropTweaks.clamp(ItemDropTweaks.spread, 0.0F, ItemDropTweaks.VANILLA);
 	}
 }
