@@ -2,25 +2,14 @@ package com.lumitier.itemdroptweaks.config;
 
 import com.lumitier.itemdroptweaks.ItemDropTweaks;
 import dev.isxander.yacl3.api.ConfigCategory;
-import dev.isxander.yacl3.api.ListOption;
 import dev.isxander.yacl3.api.Option;
 import dev.isxander.yacl3.api.OptionDescription;
 import dev.isxander.yacl3.api.OptionGroup;
 import dev.isxander.yacl3.api.YetAnotherConfigLib;
 import dev.isxander.yacl3.api.controller.BooleanControllerBuilder;
-import dev.isxander.yacl3.api.controller.ColorControllerBuilder;
 import dev.isxander.yacl3.api.controller.FloatSliderControllerBuilder;
-import dev.isxander.yacl3.api.controller.IntegerSliderControllerBuilder;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.item.Item;
-import net.minecraft.registry.Registries;
 import net.minecraft.text.Text;
-import net.minecraft.util.Identifier;
-
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
 
 /**
  * YACL-Config-Screen, gleicher Aufbau wie bei Experience Orb Tweaks:
@@ -75,113 +64,6 @@ public final class ItemDropTweaksScreen {
 			.build();
 	}
 
-	private static Option<Integer> intSlider(String id,
-	                                         int def, int min, int max, int step,
-	                                         java.util.function.Supplier<Integer> getter,
-	                                         java.util.function.Consumer<Integer> setter) {
-		return Option.<Integer>createBuilder()
-			.name(key(id))
-			.description(desc(id))
-			.binding(def, getter, setter)
-			.controller(opt -> IntegerSliderControllerBuilder.create(opt).range(min, max).step(step))
-			.build();
-	}
-
-	/** Farbwaehler mit Hex-Feld und Alphakanal. */
-	@SuppressWarnings("unused")
-	private static Option<java.awt.Color> colorPicker(String id, int def,
-	                                                  java.util.function.Supplier<Integer> getter,
-	                                                  java.util.function.Consumer<Integer> setter) {
-		return Option.<java.awt.Color>createBuilder()
-			.name(key(id))
-			.description(desc(id))
-			.binding(
-				new java.awt.Color(def, true),
-				() -> new java.awt.Color(getter.get(), true),
-				v -> setter.accept(v.getRGB()))
-			.controller(opt -> ColorControllerBuilder.create(opt).allowAlpha(true))
-			.build();
-	}
-
-	// ------------------------------------------------------------------
-	// Liste "Groesse je Item"
-	// ------------------------------------------------------------------
-
-	/**
-	 * Was die Liste anzeigt: die Eintraege der Config, deren Item es
-	 * wirklich gibt.
-	 *
-	 * Eintraege fuer Items aus Mods, die gerade fehlen, tauchen nicht auf -
-	 * sie liessen sich ohne Bild und Namen auch gar nicht darstellen.
-	 * Verloren gehen sie trotzdem nicht, siehe write.
-	 */
-	private static List<ItemScale> read() {
-		List<ItemScale> out = new ArrayList<>();
-		for (ItemDropTweaks.ItemRule r : ItemDropTweaks.itemRules) {
-			// NUR REGELN OHNE VERZAUBERUNGEN. Dieser Bildschirm kann
-			// keine Verzauberungen darstellen - eine Zeile hier hat genau
-			// ein Item und drei Werte. Regeln mit Verzauberungen werden
-			// im LumiLib-Hub gepflegt und hier weder gezeigt noch
-			// angefasst; write() legt sie unveraendert zurueck.
-			if (!r.enchants.isEmpty() || r.settings == null) {
-				continue;
-			}
-			Identifier id = Identifier.tryParse(r.item);
-			if (id == null || !Registries.ITEM.containsId(id)) {
-				continue;
-			}
-			out.add(new ItemScale(Registries.ITEM.get(id),
-				r.settings.scale, r.settings.shadow));
-		}
-		return out;
-	}
-
-	/**
-	 * Was die Liste zurueckschreibt.
-	 *
-	 * Die unbekannten Eintraege von oben werden vorher beiseite gelegt und
-	 * danach wieder eingefuegt. Sonst wuerde ein einziges Oeffnen des
-	 * Bildschirms ohne die betreffende Mod alle ihre Zeilen loeschen.
-	 */
-	private static void write(List<ItemScale> list) {
-		// Beiseite legen, was dieser Bildschirm nicht darstellen kann:
-		// Regeln mit Verzauberungen, und Regeln fuer Items aus Mods, die
-		// gerade fehlen. Ohne das wuerde ein einziges Oeffnen sie alle
-		// loeschen.
-		List<ItemDropTweaks.ItemRule> keep = new ArrayList<>();
-		for (ItemDropTweaks.ItemRule r : ItemDropTweaks.itemRules) {
-			Identifier id = Identifier.tryParse(r.item);
-			boolean unknown = id == null || !Registries.ITEM.containsId(id);
-			if (!r.enchants.isEmpty() || unknown) {
-				keep.add(r);
-			}
-		}
-
-		ItemDropTweaks.itemRules.clear();
-		ItemDropTweaks.itemRules.addAll(keep);
-		for (ItemScale v : list) {
-			if (v == null || v.item() == null) {
-				continue;
-			}
-			ItemDropTweaks.itemRules.add(new ItemDropTweaks.ItemRule(
-				Registries.ITEM.getId(v.item()).toString(),
-				new ItemDropTweaks.ItemSettings(v.scale(), v.shadow())));
-		}
-		ItemDropTweaks.rebuildItemIndex();
-	}
-
-	private static ListOption<ItemScale> itemScaleList() {
-		return ListOption.<ItemScale>createBuilder()
-			.name(key("item_scales"))
-			.description(desc("item_scales"))
-			.binding(List.of(), ItemDropTweaksScreen::read, ItemDropTweaksScreen::write)
-			// Neue Zeile uebernimmt, was gerade in der Hand liegt.
-			.initial(ItemScaleController::fallback)
-			.customController(ItemScaleController::new)
-			.collapsed(false)
-			.build();
-	}
-
 	public static Screen create(Screen parent) {
 		return YetAnotherConfigLib.createBuilder()
 			.title(Text.translatable("itemdroptweaks.title"))
@@ -198,20 +80,12 @@ public final class ItemDropTweaksScreen {
 				.name(Text.translatable("itemdroptweaks.category.drops"))
 
 				.group(OptionGroup.createBuilder()
-					.name(Text.translatable("itemdroptweaks.group.general"))
-					.option(toggle("render_drops", true,
-						() -> ItemDropTweaks.renderDrops, v -> ItemDropTweaks.renderDrops = v))
-					.build())
-
-				.group(OptionGroup.createBuilder()
 					.name(Text.translatable("itemdroptweaks.group.scale"))
 					.option(slider("scale", 1.0F, 0.1F, ItemDropTweaks.VANILLA, 0.05F,
 						() -> ItemDropTweaks.scale, v -> ItemDropTweaks.scale = v))
 					.option(toggle("scale_shadow", true,
 						() -> ItemDropTweaks.scaleShadow, v -> ItemDropTweaks.scaleShadow = v))
 					.build())
-
-				.group(itemScaleList())
 
 				.group(OptionGroup.createBuilder()
 					.name(Text.translatable("itemdroptweaks.group.animation"))
@@ -227,30 +101,6 @@ public final class ItemDropTweaksScreen {
 					.name(Text.translatable("itemdroptweaks.group.pile"))
 					.option(slider("spread", 1.0F, 0.0F, ItemDropTweaks.VANILLA, 0.05F,
 						() -> ItemDropTweaks.spread, v -> ItemDropTweaks.spread = v))
-					.build())
-
-				.group(OptionGroup.createBuilder()
-					.name(Text.translatable("itemdroptweaks.group.labels"))
-					.option(toggle("labels", false,
-						() -> ItemDropTweaks.labels, v -> ItemDropTweaks.labels = v))
-					.option(slider("label_range", 8.0F, 2.0F, 32.0F, 1.0F,
-						() -> ItemDropTweaks.labelRange, v -> ItemDropTweaks.labelRange = v))
-					.option(toggle("label_count", true,
-						() -> ItemDropTweaks.labelCount, v -> ItemDropTweaks.labelCount = v))
-					.build())
-
-				.group(OptionGroup.createBuilder()
-					.name(Text.translatable("itemdroptweaks.group.stack_size"))
-					.option(toggle("copies_by_count", false,
-						() -> ItemDropTweaks.copiesByCount, v -> ItemDropTweaks.copiesByCount = v))
-					.option(intSlider("max_copies", 8, 1, 16, 1,
-						() -> ItemDropTweaks.maxCopies, v -> ItemDropTweaks.maxCopies = v))
-					.option(toggle("scale_by_count", false,
-						() -> ItemDropTweaks.scaleByCount, v -> ItemDropTweaks.scaleByCount = v))
-					.option(slider("scale_min", 0.5F, ItemDropTweaks.SCALE_MIN_LOW, ItemDropTweaks.VANILLA, 0.05F,
-						() -> ItemDropTweaks.scaleMin, v -> ItemDropTweaks.scaleMin = v))
-					.option(intSlider("count_max", 1024, 64, 100000, 64,
-						() -> ItemDropTweaks.countMax, v -> ItemDropTweaks.countMax = v))
 					.build())
 
 				.build())

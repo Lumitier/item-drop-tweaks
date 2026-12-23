@@ -46,6 +46,9 @@ Kein Treffer heisst: die Methode ruft niemand auf.
 
 ## Architektur
 
+> Seit 2.4.0-beta.3 sind Namen, Regeln je Item, Stapelgroesse und Ausblenden
+> raus (Fairness, siehe README). Was unten dazu steht, ist nur noch Geschichte.
+
 Zwei Mixins, beide client-only.
 
 ### `ItemEntityRendererMixin`

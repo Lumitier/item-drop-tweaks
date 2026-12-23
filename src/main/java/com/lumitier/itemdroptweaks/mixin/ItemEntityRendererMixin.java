@@ -4,7 +4,6 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.lumitier.itemdroptweaks.ItemDropTweaks;
-import com.lumitier.itemdroptweaks.duck.ItemCountHolder;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.ItemEntityRenderer;
 import net.minecraft.client.render.entity.state.ItemEntityRenderState;
@@ -12,11 +11,6 @@ import net.minecraft.client.render.entity.state.ItemStackEntityRenderState;
 import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.ItemEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.text.MutableText;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
-import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.random.Random;
 import org.spongepowered.asm.mixin.Mixin;
@@ -63,25 +57,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class ItemEntityRendererMixin {
 
 	// ------------------------------------------------------------------
-	// Items komplett ausblenden
-	// ------------------------------------------------------------------
-
-	@Inject(
-		method = "render(Lnet/minecraft/client/render/entity/state/ItemEntityRenderState;Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/command/OrderedRenderCommandQueue;Lnet/minecraft/client/render/state/CameraRenderState;)V",
-		at = @At("HEAD"),
-		cancellable = true
-	)
-	private void itemdroptweaks$maybeSkip(ItemEntityRenderState state, MatrixStack matrices,
-	                                      OrderedRenderCommandQueue queue, CameraRenderState camera,
-	                                      CallbackInfo ci) {
-		if (ItemDropTweaks.active() && !ItemDropTweaks.renderDrops) {
-			ci.cancel();
-		}
-	}
-
-	// ------------------------------------------------------------------
-	// Echte Stapelgroesse mitfuehren, Vanillas Deckel ersetzen,
-	// Schatten
+	// Schatten mit der Groesse schrumpfen
 	// ------------------------------------------------------------------
 
 	@Inject(
@@ -90,54 +66,8 @@ public class ItemEntityRendererMixin {
 	)
 	private void itemdroptweaks$updateState(ItemEntity entity, ItemEntityRenderState state,
 	                                        float tickDelta, CallbackInfo ci) {
-		int count = entity.getStack().getCount();
-		((ItemCountHolder) state).itemdroptweaks$setCount(count);
-
-		// Eigene Einstellungen dieses Items: einmal hier nachschlagen,
-		// nicht im Zeichenpfad. null heisst "steht nicht in der Liste".
-		ItemDropTweaks.ItemSettings own =
-			ItemDropTweaks.settingsFor(entity.getStack());
-
-		// Fertige Groesse gleich mitablegen. Der Zeichenpfad liest dann
-		// nur noch diesen Float und rechnet nichts mehr.
-		float finalScale = ItemDropTweaks.active()
-			? ItemDropTweaks.totalScale(count, own)
-			: 1.0F;
-		((ItemCountHolder) state).itemdroptweaks$setItemScale(finalScale);
-
-		if (!ItemDropTweaks.active()) {
-			return;
-		}
-
-		if (ItemDropTweaks.copiesByCount) {
-			state.renderedAmount = ItemDropTweaks.copiesFor(count);
-		}
-
-		// Schatten: Listeneintrag schlaegt die allgemeine
-		// Einstellung, sonst gilt die allgemeine.
-		boolean shadow = own != null ? own.shadow : ItemDropTweaks.scaleShadow;
-		if (shadow) {
-			state.shadowRadius *= finalScale;
-		}
-
-		// Name ueber dem Item. Vanilla zeichnet ihn selbst: ItemEntityRenderer
-		// ruft am Ende super.render(), und EntityRenderer zeichnet displayName
-		// an nameLabelPos. Wir fuellen nur die beiden Felder.
-		float range = ItemDropTweaks.labelRange;
-		if (ItemDropTweaks.labels && state.squaredDistanceToCamera <= range * range) {
-			ItemStack stack = entity.getStack();
-			MutableText label = stack.getName().copy().formatted(stack.getRarity().getFormatting());
-			if (ItemDropTweaks.labelCount && count > 1) {
-				label.append(Text.literal(" \u00d7" + count).formatted(Formatting.GRAY));
-			}
-			state.displayName = label;
-			// Knapp ueber dem hoechsten Punkt des Schwebens, mit der Groesse
-			// mitwachsend. Vanilla legt beim Zeichnen noch 0.5 drauf.
-			float bob = ItemDropTweaks.clamp(ItemDropTweaks.bobHeight, 0.0F, ItemDropTweaks.VANILLA);
-			state.nameLabelPos = new Vec3d(0.0, 0.1F * bob + 0.25F * finalScale - 0.05F, 0.0);
-			// Nie durch Waende: wie bei einem schleichenden Spieler nur sichtbar,
-			// wenn das Item selbst zu sehen ist.
-			state.sneaking = true;
+		if (ItemDropTweaks.active() && ItemDropTweaks.scaleShadow) {
+			state.shadowRadius *= ItemDropTweaks.effectiveScale();
 		}
 	}
 
@@ -153,8 +83,7 @@ public class ItemEntityRendererMixin {
 	private void itemdroptweaks$scaled(MatrixStack matrices, OrderedRenderCommandQueue queue, int light,
 	                                   ItemStackEntityRenderState state, Random random, Box box,
 	                                   Operation<Void> original) {
-		// Schon in updateRenderState ausgerechnet.
-		float f = ((ItemCountHolder) state).itemdroptweaks$getItemScale();
+		float f = ItemDropTweaks.effectiveScale();
 
 		if (f == 1.0F) {
 			original.call(matrices, queue, light, state, random, box);

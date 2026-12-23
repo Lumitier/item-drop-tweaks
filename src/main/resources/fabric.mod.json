@@ -3,7 +3,7 @@
   "id": "itemdroptweaks",
   "version": "${version}",
   "name": "Item Drop Tweaks",
-  "description": "Client-side customization of dropped items: scale and color them by their actual stack size, so large merged stacks stay distinguishable.",
+  "description": "Client-side look of dropped items: smaller, calmer, tidier. Never an advantage over vanilla.",
   "authors": [
     "Lumitier"
   ],
