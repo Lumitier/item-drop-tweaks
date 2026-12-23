@@ -251,10 +251,6 @@ public final class LumiLibCompat {
 						v.scale = x;
 						apply();
 					}, ItemDropTweaks.scale)
-				.intSlider("item_glow", 0, 15, 1, () -> v.glow, x -> {
-					v.glow = x;
-					apply();
-				}, ItemDropTweaks.glow)
 				.toggle("item_shadow", () -> v.shadow, x -> {
 					v.shadow = x;
 					apply();
@@ -348,7 +344,6 @@ public final class LumiLibCompat {
 					Registries.ITEM.getId(item).toString(),
 					new ItemDropTweaks.ItemSettings(
 						ItemDropTweaks.scale,
-						ItemDropTweaks.glow,
 						ItemDropTweaks.scaleShadow)));
 				apply();
 			},
@@ -393,8 +388,6 @@ public final class LumiLibCompat {
 					() -> ItemDropTweaks.enabled, v -> ItemDropTweaks.enabled = v, true)
 				.toggle("render_drops",
 					() -> ItemDropTweaks.renderDrops, v -> ItemDropTweaks.renderDrops = v, true)
-				.intSlider("glow", 0, 15, 1,
-					() -> ItemDropTweaks.glow, v -> ItemDropTweaks.glow = v, 0)
 			.section("scale")
 				.slider("scale", 0.1F, ItemDropTweaks.VANILLA, 0.05F,
 					() -> ItemDropTweaks.scale, v -> ItemDropTweaks.scale = v, 1.0F)

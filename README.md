@@ -2,7 +2,7 @@
 
 Client-side [Fabric](https://fabricmc.net/) mod for Minecraft **1.21.11**.
 Makes dropped items look the way you want — size, spin, bobbing, pile
-spread, brightness — and lets a pile finally show **how much is actually in
+spread — and lets a pile finally show **how much is actually in
 it**.
 
 ## Why
@@ -27,8 +27,7 @@ of copies, through size, or both.
 
 ## Features
 
-- **Scale, self-illumination and shadow scaling** — smaller than vanilla,
-  never bigger
+- **Scale and shadow scaling** — smaller than vanilla, never bigger
 - **Spin speed and bobbing** — slow them down or freeze them
   entirely; spin can also go faster
 - **Pile spread** — pull the copies closer together
@@ -48,7 +47,7 @@ Every setting applies instantly, no restart needed.
 | Tab | Group | Options |
 |---|---|---|
 | General | — | Mod on/off |
-| Item Drops | General Settings | Render dropped items, self-illumination |
+| Item Drops | General Settings | Render dropped items |
 | | Scale Settings | Scale, scale shadow |
 | | Animation Settings | Spin speed, bob speed, bob height |
 | | Pile Settings | Copy spread |
@@ -68,7 +67,8 @@ is behind it, so the mod doesn't allow it. The limit also applies to values
 typed into the config file.
 
 "Scale by stack size" works the same way: small stacks are drawn smaller, full
-ones keep their normal size. Item names never show through walls.
+ones keep their normal size. Item names never show through walls, and items
+never glow in the dark.
 
 ## A note on stack sizes
 

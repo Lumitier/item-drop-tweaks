@@ -131,7 +131,7 @@ public final class ItemDropTweaksScreen {
 				continue;
 			}
 			out.add(new ItemScale(Registries.ITEM.get(id),
-				r.settings.scale, r.settings.glow, r.settings.shadow));
+				r.settings.scale, r.settings.shadow));
 		}
 		return out;
 	}
@@ -165,7 +165,7 @@ public final class ItemDropTweaksScreen {
 			}
 			ItemDropTweaks.itemRules.add(new ItemDropTweaks.ItemRule(
 				Registries.ITEM.getId(v.item()).toString(),
-				new ItemDropTweaks.ItemSettings(v.scale(), v.glow(), v.shadow())));
+				new ItemDropTweaks.ItemSettings(v.scale(), v.shadow())));
 		}
 		ItemDropTweaks.rebuildItemIndex();
 	}
@@ -201,8 +201,6 @@ public final class ItemDropTweaksScreen {
 					.name(Text.translatable("itemdroptweaks.group.general"))
 					.option(toggle("render_drops", true,
 						() -> ItemDropTweaks.renderDrops, v -> ItemDropTweaks.renderDrops = v))
-					.option(intSlider("glow", 0, 0, 15, 1,
-						() -> ItemDropTweaks.glow, v -> ItemDropTweaks.glow = v))
 					.build())
 
 				.group(OptionGroup.createBuilder()

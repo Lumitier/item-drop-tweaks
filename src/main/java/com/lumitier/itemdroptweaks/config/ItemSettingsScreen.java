@@ -8,7 +8,6 @@ import dev.isxander.yacl3.api.OptionDescription;
 import dev.isxander.yacl3.api.YetAnotherConfigLib;
 import dev.isxander.yacl3.api.controller.BooleanControllerBuilder;
 import dev.isxander.yacl3.api.controller.FloatSliderControllerBuilder;
-import dev.isxander.yacl3.api.controller.IntegerSliderControllerBuilder;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.item.Item;
@@ -45,18 +44,16 @@ public final class ItemSettingsScreen {
 
 	/** Was der Aufrufer beim Speichern zurueckbekommt - ohne das Item. */
 	public interface Sink {
-		void apply(float scale, int glow, boolean shadow);
+		void apply(float scale, boolean shadow);
 	}
 
 	/** Zwischenlager fuer die drei Werte, solange der Bildschirm offen ist. */
 	private static final class Holder {
 		float scale;
-		int glow;
 		boolean shadow;
 
 		Holder(ItemScale from) {
 			this.scale = from.scale();
-			this.glow = from.glow();
 			this.shadow = from.shadow();
 		}
 	}
@@ -75,7 +72,7 @@ public final class ItemSettingsScreen {
 
 		return YetAnotherConfigLib.createBuilder()
 			.title(name("item_scales"))
-			.save(() -> onSave.apply(holder.scale, holder.glow, holder.shadow))
+			.save(() -> onSave.apply(holder.scale, holder.shadow))
 			.category(ConfigCategory.createBuilder()
 				.name(name("item_scales"))
 
@@ -96,15 +93,6 @@ public final class ItemSettingsScreen {
 					.controller(opt -> FloatSliderControllerBuilder.create(opt)
 						.range(ItemDropTweaks.ITEM_MIN, ItemDropTweaks.ITEM_MAX)
 						.step(0.05F))
-					.build())
-
-				.option(Option.<Integer>createBuilder()
-					.name(name("glow"))
-					.description(describe("glow"))
-					.binding(0, () -> holder.glow, v -> holder.glow = v)
-					.controller(opt -> IntegerSliderControllerBuilder.create(opt)
-						.range(0, 15)
-						.step(1))
 					.build())
 
 				.option(Option.<Boolean>createBuilder()

@@ -15,18 +15,17 @@ import net.minecraft.item.Item;
  *
  * @param item   das Item, fuer das die Einstellungen gelten
  * @param scale  Faktor zwischen ItemDropTweaks.ITEM_MIN und ITEM_MAX
- * @param glow   Eigenleuchten 0 bis 15
  * @param shadow waechst der Schatten mit der Groesse mit?
  */
-public record ItemScale(Item item, float scale, int glow, boolean shadow) {
+public record ItemScale(Item item, float scale, boolean shadow) {
 
 	/** Dieselbe Zeile mit anderem Item. */
 	public ItemScale withItem(Item other) {
-		return new ItemScale(other, scale, glow, shadow);
+		return new ItemScale(other, scale, shadow);
 	}
 
 	/** Dieselbe Zeile mit anderer Groesse. */
 	public ItemScale withScale(float other) {
-		return new ItemScale(item, other, glow, shadow);
+		return new ItemScale(item, other, shadow);
 	}
 }

@@ -137,7 +137,6 @@ public final class ItemScaleController implements Controller<ItemScale> {
 		// erst einmal nichts veraendert.
 		return new ItemScale(heldItem(),
 			ItemDropTweaks.clamp(ItemDropTweaks.scale, ItemDropTweaks.ITEM_MIN, ItemDropTweaks.ITEM_MAX),
-			ItemDropTweaks.clampInt(ItemDropTweaks.glow, 0, 15),
 			ItemDropTweaks.scaleShadow);
 	}
 
@@ -384,8 +383,8 @@ public final class ItemScaleController implements Controller<ItemScale> {
 				// Beim Speichern: das Item kommt aus der Zeile, nicht aus dem
 				// Unterbildschirm - dort kann es zwischenzeitlich gewechselt
 				// worden sein.
-				(scale, glow, shadow) -> control.option().requestSet(
-					new ItemScale(control.current().item(), scale, glow, shadow)),
+				(scale, shadow) -> control.option().requestSet(
+					new ItemScale(control.current().item(), scale, shadow)),
 				// Beim Wechseln: sofort uebernehmen, die Werte bleiben stehen.
 				item -> control.option().requestSet(control.current().withItem(item)),
 				control::taken));

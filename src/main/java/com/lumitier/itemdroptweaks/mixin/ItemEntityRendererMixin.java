@@ -5,7 +5,6 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.lumitier.itemdroptweaks.ItemDropTweaks;
 import com.lumitier.itemdroptweaks.duck.ItemCountHolder;
-import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.ItemEntityRenderer;
 import net.minecraft.client.render.entity.state.ItemEntityRenderState;
@@ -82,7 +81,7 @@ public class ItemEntityRendererMixin {
 
 	// ------------------------------------------------------------------
 	// Echte Stapelgroesse mitfuehren, Vanillas Deckel ersetzen,
-	// Schatten und Eigenleuchten
+	// Schatten
 	// ------------------------------------------------------------------
 
 	@Inject(
@@ -114,18 +113,11 @@ public class ItemEntityRendererMixin {
 			state.renderedAmount = ItemDropTweaks.copiesFor(count);
 		}
 
-		// Schatten und Leuchten: Listeneintrag schlaegt die allgemeine
+		// Schatten: Listeneintrag schlaegt die allgemeine
 		// Einstellung, sonst gilt die allgemeine.
 		boolean shadow = own != null ? own.shadow : ItemDropTweaks.scaleShadow;
 		if (shadow) {
 			state.shadowRadius *= finalScale;
-		}
-
-		int g = ItemDropTweaks.clampInt(
-			own != null ? own.glow : ItemDropTweaks.glow, 0, 15);
-		if (g > 0) {
-			// Nie abdunkeln: nur anheben, wenn das Umgebungslicht niedriger ist.
-			state.light = Math.max(state.light, LightmapTextureManager.pack(g, g));
 		}
 
 		// Name ueber dem Item. Vanilla zeichnet ihn selbst: ItemEntityRenderer

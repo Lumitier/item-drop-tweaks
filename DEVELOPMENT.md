@@ -53,7 +53,7 @@ Zwei Mixins, beide client-only.
 | Hook | Ziel | Steuert |
 |---|---|---|
 | `@Inject` HEAD, cancellable | Instanz-`render` | Items ausblenden |
-| `@Inject` RETURN | `updateRenderState` | Stapelgroesse, Kopienzahl, Schatten, Eigenleuchten |
+| `@Inject` RETURN | `updateRenderState` | Stapelgroesse, Kopienzahl, Schatten |
 | `@Redirect` | 6-Arg-`render`-Aufruf in der Instanz-`render` | Groesse (eigenes push/scale/pop) |
 | `@Redirect` | `ItemEntity.getRotation(FF)F` | Drehgeschwindigkeit |
 | `@ModifyConstant` 10.0F | Instanz-`render` | Schwebegeschwindigkeit |
@@ -118,16 +118,6 @@ bei Merge-Mod-Mengen unbrauchbar.
 
 Ohne Merge-Mod traegt ein ItemEntity hoechstens einen vollen Stapel. Die
 Optionen fallen dann kaum auf — das gehoert so auf die Projektseite.
-
-## Eigenleuchten
-
-```java
-state.light = Math.max(state.light, LightmapTextureManager.pack(g, g));
-```
-
-`max` auf dem gepackten Lichtwert ist nicht kanalweise korrekt, aber
-monoton: es hellt nur auf und dunkelt nie ab. Bei `glow = 0` passiert
-nichts.
 
 ## Wenn Minecraft aktualisiert wird
 

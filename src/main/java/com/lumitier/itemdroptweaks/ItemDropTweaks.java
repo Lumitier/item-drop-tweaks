@@ -67,6 +67,9 @@ public final class ItemDropTweaks {
 	// verrieten, was dahinter liegt - das waere ein Vorteil gegenueber
 	// Spielern ohne die Mod. Diese Grenze gilt ueberall, auch fuer Werte, die
 	// jemand von Hand in die Datei schreibt.
+	//
+	// Ein Eigenleuchten gibt es aus demselben Grund nicht mehr: Damit sah man
+	// Items im Dunkeln, die andere nicht sehen.
 	// ------------------------------------------------------------------
 
 	/** Obergrenze fuer alles, was ein Item groesser oder auffaelliger macht. */
@@ -82,9 +85,6 @@ public final class ItemDropTweaks {
 
 	/** Fallengelassene Items ueberhaupt zeichnen. */
 	public static volatile boolean renderDrops = true;
-
-	/** Eigenleuchten, 0..15. 0 = Vanilla (kein Zuschlag). */
-	public static volatile int glow = 0;
 
 	/** Groessenfaktor. 1.0 = Vanilla. */
 	public static volatile float scale = 1.0F;
@@ -165,24 +165,21 @@ public final class ItemDropTweaks {
 	 */
 	public static final class ItemSettings {
 		public float scale = 1.0F;
-		public int glow = 0;
 		public boolean shadow = true;
 
 		public ItemSettings() {}
 
-		public ItemSettings(float scale, int glow, boolean shadow) {
+		public ItemSettings(float scale, boolean shadow) {
 			this.scale = scale;
-			this.glow = glow;
 			this.shadow = shadow;
 		}
 
 		public ItemSettings copy() {
-			return new ItemSettings(scale, glow, shadow);
+			return new ItemSettings(scale, shadow);
 		}
 
 		void sanitize() {
 			scale = clamp(scale, ITEM_MIN, ITEM_MAX);
-			glow = clampInt(glow, 0, 15);
 		}
 	}
 
@@ -403,7 +400,6 @@ public final class ItemDropTweaks {
 
 	/** Alle Werte in gueltige Bereiche zwingen. */
 	public static void sanitize() {
-		glow      = clampInt(glow, 0, 15);
 		scale     = clamp(scale,     0.1F, VANILLA);
 		spinSpeed = clamp(spinSpeed, 0.0F, 5.0F);
 		bobSpeed  = clamp(bobSpeed,  0.0F, VANILLA);
@@ -434,7 +430,6 @@ public final class ItemDropTweaks {
 	private static final class Data {
 		boolean enabled = true;
 		boolean renderDrops = true;
-		int glow = 0;
 		float scale = 1.0F;
 		boolean scaleShadow = true;
 		float spinSpeed = 1.0F;
@@ -452,7 +447,7 @@ public final class ItemDropTweaks {
 		/**
 		 * Rohform, damit auch die alte Fassung noch gelesen wird: dort
 		 * stand hinter der Kennung nur eine Zahl, heute ein Block mit
-		 * Groesse, Leuchten und Schatten.
+		 * Groesse und Schatten.
 		 */
 		Map<String, JsonElement> itemScales = new LinkedHashMap<>();
 
@@ -468,8 +463,8 @@ public final class ItemDropTweaks {
 	/**
 	 * Einen Eintrag aus der Datei lesen.
 	 *
-	 * Alte Fassung: nur eine Zahl, die Groesse. Leuchten und Schatten
-	 * bekommen dann die Vorgaben, damit sich an einem bestehenden Pack
+	 * Alte Fassung: nur eine Zahl, die Groesse. Der Schatten bekommt
+	 * dann die Vorgabe, damit sich an einem bestehenden Pack
 	 * nichts aendert.
 	 */
 	private static ItemSettings readSettings(JsonElement raw) {
@@ -478,7 +473,7 @@ public final class ItemDropTweaks {
 		}
 		try {
 			if (raw.isJsonPrimitive() && raw.getAsJsonPrimitive().isNumber()) {
-				return new ItemSettings(raw.getAsFloat(), 0, true);
+				return new ItemSettings(raw.getAsFloat(), true);
 			}
 			return GSON.fromJson(raw, ItemSettings.class);
 		} catch (Exception e) {
@@ -495,7 +490,6 @@ public final class ItemDropTweaks {
 					if (d != null) {
 						enabled       = d.enabled;
 						renderDrops   = d.renderDrops;
-						glow          = d.glow;
 						scale         = d.scale;
 						scaleShadow   = d.scaleShadow;
 						spinSpeed     = d.spinSpeed;
@@ -556,7 +550,6 @@ public final class ItemDropTweaks {
 			Data d = new Data();
 			d.enabled       = enabled;
 			d.renderDrops   = renderDrops;
-			d.glow          = glow;
 			d.scale         = scale;
 			d.scaleShadow   = scaleShadow;
 			d.spinSpeed     = spinSpeed;
