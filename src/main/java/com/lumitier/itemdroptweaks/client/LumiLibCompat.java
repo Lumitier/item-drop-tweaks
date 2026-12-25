@@ -73,7 +73,7 @@ public final class LumiLibCompat {
 				.toggle("mod_enabled",
 					() -> ItemDropTweaks.enabled, v -> ItemDropTweaks.enabled = v, true)
 			.section("scale")
-				.slider("scale", 0.1F, ItemDropTweaks.VANILLA, 0.05F,
+				.slider("scale", ItemDropTweaks.MIN_SCALE, ItemDropTweaks.VANILLA, 0.05F,
 					() -> ItemDropTweaks.scale, v -> ItemDropTweaks.scale = v, 1.0F)
 				.toggle("scale_shadow",
 					() -> ItemDropTweaks.scaleShadow, v -> ItemDropTweaks.scaleShadow = v, true)

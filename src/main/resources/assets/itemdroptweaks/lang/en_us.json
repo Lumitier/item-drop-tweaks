@@ -9,7 +9,7 @@
   "itemdroptweaks.group.animation": "Animation Settings",
   "itemdroptweaks.group.pile": "Pile Settings",
   "itemdroptweaks.option.scale": "Item size",
-  "itemdroptweaks.option.scale.desc": "1 is vanilla and the maximum, so items never stick out from behind doors or walls.",
+  "itemdroptweaks.option.scale.desc": "1 is vanilla and the maximum, so items never stick out from behind doors or walls. They can shrink to half.",
   "itemdroptweaks.option.scale_shadow": "Scale Shadow",
   "itemdroptweaks.option.scale_shadow.desc": "The shadow shrinks along. Off: it stays as big as in vanilla.",
   "itemdroptweaks.option.spin_speed": "Spin Speed",
