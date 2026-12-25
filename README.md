@@ -6,7 +6,7 @@ purely visual and never tells you more than vanilla does.
 
 ## Features
 
-- **Scale and shadow scaling** — smaller than vanilla, never bigger
+- **Scale and shadow scaling** — down to half of vanilla, never bigger
 - **Spin speed and bobbing** — slow them down or freeze them
   entirely; spin can also go faster
 - **Pile spread** — pull the copies closer together
@@ -39,7 +39,8 @@ to valid ranges on load, and a broken file falls back to the defaults.
 Size, pile spread, bob height and bob speed only go **down** from vanilla. A
 bigger item could stick out next to a door or a narrow wall and give away what
 is behind it, so the mod doesn't allow it. The limit also applies to values
-typed into the config file.
+typed into the config file. Items never get smaller than half either, tiny drops
+would be as good as hidden.
 
 Every setting applies to **all** items alike. There are no names, counts, rules
 for single items or enchantments, and drops can't be hidden: all of that would
