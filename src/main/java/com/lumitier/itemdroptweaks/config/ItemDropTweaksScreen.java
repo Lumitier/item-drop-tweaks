@@ -81,7 +81,7 @@ public final class ItemDropTweaksScreen {
 
 				.group(OptionGroup.createBuilder()
 					.name(Text.translatable("itemdroptweaks.group.scale"))
-					.option(slider("scale", 1.0F, 0.1F, ItemDropTweaks.VANILLA, 0.05F,
+					.option(slider("scale", 1.0F, ItemDropTweaks.MIN_SCALE, ItemDropTweaks.VANILLA, 0.05F,
 						() -> ItemDropTweaks.scale, v -> ItemDropTweaks.scale = v))
 					.option(toggle("scale_shadow", true,
 						() -> ItemDropTweaks.scaleShadow, v -> ItemDropTweaks.scaleShadow = v))
