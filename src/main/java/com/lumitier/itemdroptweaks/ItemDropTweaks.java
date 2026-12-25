@@ -67,6 +67,12 @@ public final class ItemDropTweaks {
 	/** Obergrenze fuer alles, was ein Item groesser oder auffaelliger macht. */
 	public static final float VANILLA = 1.0F;
 
+	/**
+	 * Kleinste Groesse: die Haelfte von Vanilla. Winzige Items waeren dasselbe
+	 * wie Ausblenden, und das ist raus, weil es freiere Sicht gab.
+	 */
+	public static final float MIN_SCALE = 0.5F;
+
 	// ------------------------------------------------------------------
 	// Darstellung. Alle Defaults entsprechen exakt Vanilla - frisch
 	// installiert aendert sich nichts.
@@ -92,7 +98,7 @@ public final class ItemDropTweaks {
 
 	/** Groesse, die der Renderer wirklich nimmt. */
 	public static float effectiveScale() {
-		return active() ? clamp(scale, 0.1F, VANILLA) : VANILLA;
+		return active() ? clamp(scale, MIN_SCALE, VANILLA) : VANILLA;
 	}
 
 	// ------------------------------------------------------------------
@@ -112,7 +118,7 @@ public final class ItemDropTweaks {
 
 	/** Alle Werte in gueltige Bereiche zwingen. */
 	public static void sanitize() {
-		scale     = clamp(scale,     0.1F, VANILLA);
+		scale     = clamp(scale,     MIN_SCALE, VANILLA);
 		spinSpeed = clamp(spinSpeed, 0.0F, 5.0F);
 		bobSpeed  = clamp(bobSpeed,  0.0F, VANILLA);
 		bobHeight = clamp(bobHeight, 0.0F, VANILLA);
