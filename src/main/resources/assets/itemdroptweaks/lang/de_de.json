@@ -9,7 +9,7 @@
   "itemdroptweaks.group.animation": "Animation",
   "itemdroptweaks.group.pile": "Haufen",
   "itemdroptweaks.option.scale": "Item-Größe",
-  "itemdroptweaks.option.scale.desc": "1 ist Vanilla und das Maximum, damit Items nie hinter Türen oder Wänden hervorragen.",
+  "itemdroptweaks.option.scale.desc": "1 ist Vanilla und das Maximum, damit Items nie hinter Türen oder Wänden hervorragen. Kleiner geht bis zur Hälfte.",
   "itemdroptweaks.option.scale_shadow": "Schatten mitskalieren",
   "itemdroptweaks.option.scale_shadow.desc": "Der Schatten schrumpft mit. Aus: Er bleibt so groß wie in Vanilla.",
   "itemdroptweaks.option.spin_speed": "Drehgeschwindigkeit",
