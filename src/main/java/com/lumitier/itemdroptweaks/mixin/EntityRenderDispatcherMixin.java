@@ -1,10 +1,10 @@
 package com.lumitier.itemdroptweaks.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-import com.lumitier.itemdroptweaks.duck.ItemCountHolder;
+import com.lumitier.itemdroptweaks.ItemDropTweaks;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
-import net.minecraft.client.renderer.entity.state.ItemClusterRenderState;
+import net.minecraft.client.renderer.entity.state.ItemEntityRenderState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
@@ -25,8 +25,8 @@ public abstract class EntityRenderDispatcherMixin {
 		at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/EntityRenderer;getShadowRadius(Lnet/minecraft/client/renderer/entity/state/EntityRenderState;)F")
 	)
 	private float itemdroptweaks$shadowScale(float original, EntityRenderState state) {
-		if (state instanceof ItemClusterRenderState s) {
-			return original * ((ItemCountHolder) s).itemdroptweaks$getShadowScale();
+		if (state instanceof ItemEntityRenderState && ItemDropTweaks.active() && ItemDropTweaks.scaleShadow) {
+			return original * ItemDropTweaks.effectiveScale();
 		}
 		return original;
 	}
