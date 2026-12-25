@@ -4,8 +4,7 @@
   "package": "com.lumitier.itemdroptweaks.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "ItemEntityRendererMixin",
-    "ItemStackEntityRenderStateMixin"
+    "ItemEntityRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1
