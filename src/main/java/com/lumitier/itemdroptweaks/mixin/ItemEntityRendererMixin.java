@@ -4,9 +4,7 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.lumitier.itemdroptweaks.ItemDropTweaks;
-import com.lumitier.itemdroptweaks.duck.ItemCountHolder;
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.ItemEntityRenderer;
 import net.minecraft.client.renderer.entity.state.ItemClusterRenderState;
@@ -15,11 +13,6 @@ import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.ChatFormatting;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -64,25 +57,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class ItemEntityRendererMixin {
 
 	// ------------------------------------------------------------------
-	// Items komplett ausblenden
-	// ------------------------------------------------------------------
-
-	@Inject(
-		method = "submit(Lnet/minecraft/client/renderer/entity/state/ItemEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V",
-		at = @At("HEAD"),
-		cancellable = true
-	)
-	private void itemdroptweaks$maybeSkip(ItemEntityRenderState state, PoseStack matrices,
-	                                      SubmitNodeCollector queue, CameraRenderState camera,
-	                                      CallbackInfo ci) {
-		if (ItemDropTweaks.active() && !ItemDropTweaks.renderDrops) {
-			ci.cancel();
-		}
-	}
-
-	// ------------------------------------------------------------------
-	// Echte Stapelgroesse mitfuehren, Vanillas Deckel ersetzen,
-	// Schatten und Eigenleuchten
+	// Schatten mit der Groesse schrumpfen
 	// ------------------------------------------------------------------
 
 	@Inject(
@@ -91,61 +66,8 @@ public class ItemEntityRendererMixin {
 	)
 	private void itemdroptweaks$updateState(ItemEntity entity, ItemEntityRenderState state,
 	                                        float tickDelta, CallbackInfo ci) {
-		int count = entity.getItem().getCount();
-		((ItemCountHolder) state).itemdroptweaks$setCount(count);
-
-		// Eigene Einstellungen dieses Items: einmal hier nachschlagen,
-		// nicht im Zeichenpfad. null heisst "steht nicht in der Liste".
-		ItemDropTweaks.ItemSettings own =
-			ItemDropTweaks.settingsFor(entity.getItem());
-
-		// Fertige Groesse gleich mitablegen. Der Zeichenpfad liest dann
-		// nur noch diesen Float und rechnet nichts mehr.
-		float finalScale = ItemDropTweaks.active()
-			? ItemDropTweaks.totalScale(count, own)
-			: 1.0F;
-		((ItemCountHolder) state).itemdroptweaks$setItemScale(finalScale);
-
-		if (!ItemDropTweaks.active()) {
-			return;
-		}
-
-		if (ItemDropTweaks.copiesByCount) {
-			state.count = ItemDropTweaks.copiesFor(count);
-		}
-
-		// Schatten und Leuchten: Listeneintrag schlaegt die allgemeine
-		// Einstellung, sonst gilt die allgemeine.
-		boolean shadow = own != null ? own.shadow : ItemDropTweaks.scaleShadow;
-		if (shadow) {
-			state.shadowRadius *= finalScale;
-		}
-
-		int g = ItemDropTweaks.clampInt(
-			own != null ? own.glow : ItemDropTweaks.glow, 0, 15);
-		if (g > 0) {
-			// Nie abdunkeln: nur anheben, wenn das Umgebungslicht niedriger ist.
-			state.lightCoords = Math.max(state.lightCoords, net.minecraft.util.LightCoordsUtil.pack(g, g));
-		}
-
-		// Name ueber dem Item. Vanilla zeichnet ihn selbst: ItemEntityRenderer
-		// ruft am Ende super.submit(), und EntityRenderer zeichnet nameTag
-		// an nameTagAttachment. Wir fuellen nur die beiden Felder.
-		float range = ItemDropTweaks.labelRange;
-		if (ItemDropTweaks.labels && state.distanceToCameraSq <= range * range) {
-			ItemStack stack = entity.getItem();
-			MutableComponent label = stack.getHoverName().copy().withStyle(stack.getRarity().color());
-			if (ItemDropTweaks.labelCount && count > 1) {
-				label.append(Component.literal(" \u00d7" + count).withStyle(ChatFormatting.GRAY));
-			}
-			state.nameTag = label;
-			// Knapp ueber dem hoechsten Punkt des Schwebens, mit der Groesse
-			// mitwachsend. Vanilla legt beim Zeichnen noch 0.5 drauf.
-			float bob = ItemDropTweaks.clamp(ItemDropTweaks.bobHeight, 0.0F, 3.0F);
-			state.nameTagAttachment = new Vec3(0.0, 0.1F * bob + 0.25F * finalScale - 0.05F, 0.0);
-			// Nie durch Waende: wie bei einem schleichenden Spieler nur sichtbar,
-			// wenn das Item selbst zu sehen ist.
-			state.isDiscrete = true;
+		if (ItemDropTweaks.active() && ItemDropTweaks.scaleShadow) {
+			state.shadowRadius *= ItemDropTweaks.effectiveScale();
 		}
 	}
 
@@ -161,8 +83,7 @@ public class ItemEntityRendererMixin {
 	private void itemdroptweaks$scaled(PoseStack matrices, SubmitNodeCollector queue, int light,
 	                                   ItemClusterRenderState state, RandomSource random, AABB box,
 	                                   Operation<Void> original) {
-		// Schon in updateRenderState ausgerechnet.
-		float f = ((ItemCountHolder) state).itemdroptweaks$getItemScale();
+		float f = ItemDropTweaks.effectiveScale();
 
 		if (f == 1.0F) {
 			original.call(matrices, queue, light, state, random, box);
@@ -205,7 +126,7 @@ public class ItemEntityRendererMixin {
 		if (!ItemDropTweaks.active()) {
 			return original;
 		}
-		float sp = ItemDropTweaks.clamp(ItemDropTweaks.bobSpeed, 0.0F, 5.0F);
+		float sp = ItemDropTweaks.clamp(ItemDropTweaks.bobSpeed, 0.0F, ItemDropTweaks.VANILLA);
 		if (sp <= 0.001F) {
 			return 1.0E9F;
 		}
@@ -227,7 +148,7 @@ public class ItemEntityRendererMixin {
 		if (!ItemDropTweaks.active()) {
 			return original;
 		}
-		return original * ItemDropTweaks.clamp(ItemDropTweaks.bobHeight, 0.0F, 3.0F);
+		return original * ItemDropTweaks.clamp(ItemDropTweaks.bobHeight, 0.0F, ItemDropTweaks.VANILLA);
 	}
 
 	// ------------------------------------------------------------------
@@ -253,6 +174,6 @@ public class ItemEntityRendererMixin {
 		if (!ItemDropTweaks.active()) {
 			return original;
 		}
-		return original * ItemDropTweaks.clamp(ItemDropTweaks.spread, 0.0F, 3.0F);
+		return original * ItemDropTweaks.clamp(ItemDropTweaks.spread, 0.0F, ItemDropTweaks.VANILLA);
 	}
 }
